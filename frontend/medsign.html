@@ -261,6 +261,8 @@
         const statusEl = document.getElementById("status");
         const btn = document.getElementById("viewMapBtn");
 
+        const MEDSIGN_TARGET_URL = "https://medsignqr.uxlivinglab.org/";
+
         let dbId = null;
         let qrId = null;
         let targetUrl = null;
@@ -287,7 +289,7 @@
 
                 dbId = data.db_id;
                 qrId = data.qr_id;
-                targetUrl = data.target_url;
+                // targetUrl = data.target_url;
 
                 if (!targetUrl || !qrId) {
                     throw new Error("Missing target URL or QR ID");
@@ -329,11 +331,16 @@
             }, 300);
         };
 
-        btn.onclick = () => {
-            if (!targetUrl || !qrId) return;
+        // btn.onclick = () => {
+        //     if (!targetUrl || !qrId) return;
 
-            const baseUrl = targetUrl.endsWith('/') ? targetUrl : `${targetUrl}/`;
-            window.location.href = `${baseUrl}${qrId}`;
+        //     const baseUrl = targetUrl.endsWith('/') ? targetUrl : `${targetUrl}/`;
+        //     window.location.href = `${baseUrl}${qrId}`;
+        // };
+        btn.onclick = () => {
+            if (!qrId) return;
+
+            window.location.href = `${MEDSIGN_TARGET_URL}${encodeURIComponent(qrId)}`;
         };
 
         init();
