@@ -1,0 +1,2956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PureTrace Fab — Interior Fabrication &amp; QR Lifecycle Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #7c471b;
+      --primary-dark: #572f0f;
+      --primary-deeper: #361b07;
+      --primary-light: #fbf2e8;
+      --primary-border: #e5c39b;
+      --emerald: #8f5624;
+      --emerald-dark: #633914;
+      --emerald-light: #f9efe2;
+      --emerald-border: #dfbc91;
+      --amber-light: #fdf5e6;
+      --amber-border: #ecc88e;
+      --amber-dark: #7a4411;
+      --terracotta: #b85627;
+      --terracotta-light: #fceee6;
+      --red: #b83227;
+      --linen-50: #fdf9f4;
+      --linen-100: #f6ede0;
+      --linen-200: #e7d7c1;
+      --slate-300: #d1bc9f;
+      --slate-400: #937b5f;
+      --slate-500: #6e5942;
+      --slate-600: #54422f;
+      --slate-700: #3d2f21;
+      --slate-800: #291f15;
+      --slate-900: #1a120b;
+      --white: #ffffff;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--linen-100);
+      color: var(--slate-800);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Merriweather', Georgia, serif;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* TOP NAVIGATION BAR */
+    .top-nav {
+      background: linear-gradient(135deg, var(--primary-deeper) 0%, var(--primary) 100%);
+      color: var(--white);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 16px rgba(6, 35, 31, 0.22);
+      width: 100%;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 3px;
+      border-radius: 10px;
+      max-width: 100%;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: #d5ece7;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab.active {
+      background: var(--white);
+      color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    /* MAIN SHELL */
+    .page-shell {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 16px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* 1-COLUMN CENTERED MOBILE WORKSPACE */
+    .workspace-grid {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--linen-200);
+      border-radius: 13px;
+      padding: 11px;
+      box-shadow: 0 2px 8px rgba(35, 32, 29, 0.04);
+      min-width: 0;
+      width: 100%;
+    }
+
+    .mini-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--slate-500);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* SMARTPHONE SIMULATOR FRAME */
+    .phone-frame {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      background: var(--slate-900);
+      border-radius: 36px;
+      padding: 10px;
+      box-shadow: 0 20px 48px rgba(22, 20, 18, 0.25);
+      border: 3px solid #36322d;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-notch {
+      width: 100px;
+      height: 11px;
+      background: var(--slate-900);
+      border-radius: 0 0 10px 10px;
+      margin: 0 auto 5px;
+      flex-shrink: 0;
+    }
+
+    .phone-screen {
+      background: var(--linen-50);
+      border-radius: 26px;
+      overflow: hidden;
+      height: 700px;
+      max-height: calc(100vh - 104px);
+      min-height: 540px;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .phone-topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: var(--white);
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .phone-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .phone-pill-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .phone-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .screen-lang-select {
+      width: auto !important;
+      max-width: 148px !important;
+      padding: 3px 6px !important;
+      font-size: 10px !important;
+      font-weight: 700 !important;
+      border-radius: 7px !important;
+      background: var(--white) !important;
+      color: var(--primary-dark) !important;
+      border: 1px solid var(--primary-border) !important;
+      flex-shrink: 0;
+    }
+
+    .phone-scroll-body {
+      padding: 12px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      width: 100%;
+    }
+
+    .phone-scroll-body > div {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .phone-screen-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--linen-200);
+      min-width: 0;
+      width: 100%;
+    }
+
+    .phone-screen-header strong {
+      font-size: 13px;
+      color: var(--primary-dark);
+      flex: 1;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .phone-scroll-body::-webkit-scrollbar {
+      width: 5px;
+    }
+    .phone-scroll-body::-webkit-scrollbar-thumb {
+      background: var(--slate-300);
+      border-radius: 999px;
+    }
+
+    @media (max-width: 440px) {
+      .page-shell {
+        padding: 6px;
+        min-height: 100vh;
+      }
+      .phone-frame {
+        max-width: 100%;
+        border-radius: 22px;
+        padding: 6px;
+        border-width: 2px;
+      }
+      .phone-notch {
+        display: none;
+      }
+      .phone-screen {
+        border-radius: 17px;
+        height: calc(100vh - 24px);
+        max-height: none;
+      }
+    }
+
+    .home-hero-banner {
+      background: linear-gradient(135deg, #0b2f2b 0%, #114b44 65%, #1f7a68 100%);
+      color: var(--white);
+      border-radius: 14px;
+      padding: 12px;
+      width: 100%;
+    }
+
+    .home-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .home-option-card {
+      background: var(--white);
+      border: 1.5px solid var(--linen-200);
+      border-radius: 13px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .home-option-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .home-opt-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      background: var(--primary-light);
+      flex-shrink: 0;
+    }
+
+    .home-option-card h4 {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--slate-900);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .home-option-card p {
+      font-size: 10px;
+      color: var(--slate-500);
+      line-height: 1.3;
+    }
+
+    /* FORMS, INPUTS & BUTTONS (SINGLE-COLUMN MOBILE FIT) */
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="number"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid var(--slate-300);
+      border-radius: 9px;
+      font-size: 12px;
+      font-family: inherit;
+      color: var(--slate-800);
+      background: var(--white);
+      display: block;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(17, 75, 68, 0.12);
+    }
+
+    .form-2col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .otp-inline-row {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .otp-inline-row input,
+    .otp-inline-row select,
+    .otp-inline-row button {
+      width: 100%;
+    }
+
+    .btn-primary, .btn-emerald, .btn-outline, .btn-amber {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--white);
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: var(--white);
+    }
+    .btn-emerald:hover { background: var(--emerald-dark); }
+
+    .btn-amber {
+      background: var(--amber-light);
+      color: var(--amber-dark);
+      border-color: var(--amber-border);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--slate-700);
+      border-color: var(--slate-300);
+    }
+    .btn-outline:hover { background: var(--linen-100); }
+
+    /* STATUS PILLS */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-approved {
+      background: var(--emerald-light);
+      color: var(--emerald-dark);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .badge-pending {
+      background: var(--amber-light);
+      color: var(--amber-dark);
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge-blank {
+      background: var(--linen-100);
+      color: var(--slate-600);
+      border: 1px solid var(--slate-300);
+    }
+
+    /* TABLES */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--linen-200);
+      border-radius: 11px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    th, td {
+      padding: 7px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--linen-200);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--linen-50);
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--slate-500);
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .qr-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--white);
+      padding: 7px;
+      border-radius: 10px;
+      border: 1px solid var(--linen-200);
+    }
+
+    .barcode-bars {
+      height: 22px;
+      width: 100%;
+      max-width: 150px;
+      background: repeating-linear-gradient(
+        90deg,
+        #161412 0px, #161412 2px,
+        transparent 2px, transparent 4px,
+        #161412 4px, #161412 7px,
+        transparent 7px, transparent 9px,
+        #161412 9px, #161412 10px,
+        transparent 10px, transparent 13px
+      );
+      margin: 4px auto 2px;
+    }
+
+    /* QR SCANNER VIEWFINDER WINDOW */
+    .qr-scanner-window {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      background: radial-gradient(circle at center, #132b28 0%, #071311 100%);
+      border-radius: 13px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      border: 1.5px solid var(--primary);
+    }
+    .qr-scanner-window video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .qr-reticle {
+      position: relative;
+      width: 142px;
+      height: 142px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 13px;
+      box-shadow: 0 0 0 999px rgba(6, 20, 18, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+    .qr-reticle::before, .qr-reticle::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 13px;
+      pointer-events: none;
+    }
+    .qr-reticle::before {
+      border-top: 4px solid #34d399;
+      border-left: 4px solid #34d399;
+      width: 30px;
+      height: 30px;
+    }
+    .qr-reticle::after {
+      top: auto;
+      left: auto;
+      border-bottom: 4px solid #34d399;
+      border-right: 4px solid #34d399;
+      width: 30px;
+      height: 30px;
+    }
+    .qr-scan-laser {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent, #34d399, #a7f3d0, #34d399, transparent);
+      box-shadow: 0 0 10px #34d399;
+      animation: qrLaserSweep 2.2s ease-in-out infinite;
+    }
+    @keyframes qrLaserSweep {
+      0%, 100% { top: 10px; }
+      50% { top: calc(100% - 12px); }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="page-shell">
+
+    <!-- SINGLE MOBILE WINDOW CONTAINING ALL SCREENS & FORMS -->
+    <section id="viewWorkspace" class="workspace-grid">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-topbar">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:12.5px; font-weight:800; letter-spacing:0.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">PureTrace Fab</div>
+              <div id="phoneTopStickerBadge" style="font-size:9.5px; color:#f3d8b5; font-family:monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">READY TO SCAN QR STICKER</div>
+            </div>
+            <div id="phoneTopActionsCluster" class="phone-topbar-actions hidden">
+              <button type="button" id="phoneNewItemBtn" class="phone-pill-btn">+ Item</button>
+              <button type="button" id="phoneHomeBtn" class="phone-pill-btn">⊞ Home</button>
+            </div>
+          </div>
+
+          <div class="phone-scroll-body">
+
+            <!-- SCREEN 0: QR STICKER SCANNER (INITIAL & SUBSEQUENT SCANS) -->
+            <div id="phoneScreenScanner" style="display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <span class="mini-label" data-i18n="step1Scan" style="margin:0;">Step 1 • QR Sticker Scan</span>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+
+              <div>
+                <h3 data-i18n="scanTitle" style="font-size:15px; color:var(--primary-dark); margin-bottom:3px; line-height:1.25;">Scan Pre-Printed QR Sticker</h3>
+                <p data-i18n="scanDesc" style="font-size:11px; color:var(--slate-600); line-height:1.4;">
+                  Select or scan a pre-printed QR sticker. Bound stickers open the item's latest approved view; blank stickers open Step 2 to link an item &amp; site.
+                </p>
+              </div>
+
+              <div class="qr-scanner-window" id="landingQrWindow">
+                <div class="qr-reticle">
+                  <div class="qr-scan-laser"></div>
+                  <div style="text-align:center; color:#d5ece7; font-size:10.5px; font-weight:700; padding:6px;">
+                    <div style="font-size:22px; margin-bottom:3px;">📷</div>
+                    <span id="landingWindowLabel">Ready to Scan Sticker</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="background:var(--white); border:1px solid var(--linen-200); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+                <div>
+                  <label class="mini-label" data-i18n="selectStickerLabel">Select QR Sticker Option</label>
+                  <select id="landingStickerSelect">
+                    <optgroup label="Existing Item Linked to QR Code">
+                      <option value="STK-001">STK-001 → FAB-101 (Fluted Teak Reception Desk)</option>
+                      <option value="STK-002">STK-002 → FAB-102 (Acoustic Louver Wall Panel)</option>
+                      <option value="STK-003">STK-003 → FAB-201 (Executive Boardroom Credenza)</option>
+                    </optgroup>
+                    <optgroup label="Blank QR Code Ready to Link">
+                      <option value="STK-007" selected>STK-007 (Blank QR Sticker — Ready to Link)</option>
+                      <option value="STK-008">STK-008 (Blank QR Sticker — Ready to Link)</option>
+                      <option value="STK-009">STK-009 (Blank QR Sticker — Ready to Link)</option>
+                      <option value="STK-010">STK-010 (Blank QR Sticker — Ready to Link)</option>
+                    </optgroup>
+                  </select>
+                </div>
+                <button type="button" class="btn-primary" id="landingScanBtn" data-i18n="scanBtn" style="width:100%; padding:9px;">📷 Scan Selected QR Sticker</button>
+              </div>
+
+              <div id="landingScanResultBox" class="hidden" style="border-radius:12px; padding:11px; border:1px solid var(--primary-border); background:var(--primary-light);"></div>
+            </div>
+
+            <!-- SCREEN 1: PHONE HOME -->
+            <div id="phoneScreenHome" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <span class="mini-label" data-i18n="homeLabel" style="margin:0;">Item Lifecycle Home</span>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+
+              <div class="home-hero-banner" style="background:linear-gradient(135deg, #361b07 0%, #7c471b 65%, #a86428 100%);">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <span id="phoneStatusChip" style="font-size:10px; font-weight:800; background:rgba(255,255,255,0.18); padding:2px 8px; border-radius:999px;">✓ Approved Spec</span>
+                  <span id="phoneItemCodeChip" style="font-size:10px; font-family:monospace; color:#fde8c8;">FAB-101 • v1</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <div id="phoneHeroThumb" style="width:48px; height:48px; border-radius:11px; background:rgba(255,255,255,0.14); display:flex; align-items:center; justify-content:center; font-size:22px; overflow:hidden; flex-shrink:0;">🪵</div>
+                  <div style="min-width:0; flex:1;">
+                    <h3 id="phoneItemTitle" style="font-size:14.5px; line-height:1.25; word-break:break-word;">Fluted Teak Reception Desk</h3>
+                    <div id="phoneItemDims" style="font-size:11px; color:#d5ece7; margin-top:2px;">2800 × 950 × 1050 mm</div>
+                    <div id="phoneSiteLockLabel" style="font-size:10px; color:#fde8c8; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📍 Meridian Executive Tower — Level 14</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4-CARD HOME GRID -->
+              <div class="home-grid-4">
+                <button type="button" class="home-option-card" data-phone-nav="spec">
+                  <div class="home-opt-icon">📋</div>
+                  <h4 data-i18n="cardSpec">Specification</h4>
+                  <p data-i18n="cardSpecSub">Dimensions, finish, media &amp; sub-components</p>
+                </button>
+
+                <button type="button" class="home-option-card" data-phone-nav="parts">
+                  <div class="home-opt-icon" style="background:var(--emerald-light);">🧩</div>
+                  <h4 id="phoneCardPartsTitle">Sub-Parts &amp; Handover</h4>
+                  <p id="phoneCardPartsSub">Sub-components &amp; QR stickers</p>
+                </button>
+
+                <button type="button" class="home-option-card" data-phone-nav="snag">
+                  <div class="home-opt-icon" style="background:var(--amber-light);">💬</div>
+                  <h4 id="phoneCardSnagTitle">Client Feedback</h4>
+                  <p id="phoneCardSnagSub">Log client feedback, media &amp; notes</p>
+                </button>
+
+                <button type="button" class="home-option-card" data-phone-nav="care">
+                  <div class="home-opt-icon" style="background:var(--terracotta-light);">🛡️</div>
+                  <h4 data-i18n="cardCare">Client Care Rules</h4>
+                  <p data-i18n="cardCareSub">Surface care &amp; warranty guidelines</p>
+                </button>
+              </div>
+
+              <!-- ACTIVE SCANNED ITEM OVERVIEW -->
+              <div class="card" style="padding:10px; font-size:11.5px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <span class="mini-label" data-i18n="overviewLabel" style="margin:0;">Active Scanned Item Overview</span>
+                  <div style="display:flex; gap:4px;">
+                    <button type="button" class="btn-outline" id="openSpecApprovalFromMobileBtn" data-i18n="approvalsBtnShort" style="padding:3px 7px; font-size:10px;">✅ Approvals</button>
+                    <button type="button" class="btn-outline" id="openSiteReportFromMobileBtn" data-i18n="reportBtnShort" style="padding:3px 7px; font-size:10px;">📊 Report</button>
+                  </div>
+                </div>
+                <div id="mobileItemOverviewBox" style="background:var(--linen-50); border:1px solid var(--linen-200); border-radius:9px; padding:8px; display:flex; flex-direction:column; gap:4px;"></div>
+              </div>
+
+              <!-- VERIFICATION & CHANGE HISTORY -->
+              <div class="card" style="padding:10px; font-size:11px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <span class="mini-label" data-i18n="historyLabel" style="margin:0;">Verification &amp; Change History</span>
+                  <span id="mobilePendingCountBadge" class="badge badge-approved" style="font-size:9.5px; padding:2px 6px;">0 Pending</span>
+                </div>
+                <div id="mobileAuditLogList" style="display:flex; flex-direction:column; gap:6px;"></div>
+              </div>
+
+              <!-- ITEM QR & BARCODE CARD -->
+              <div class="card" style="padding:10px; text-align:center;">
+                <span class="mini-label" data-i18n="boundQrLabel">Bound Item QR Sticker &amp; Linear Barcode</span>
+                <div id="phoneItemQrBox" class="qr-box" style="margin:4px auto;"></div>
+                <div class="barcode-bars"></div>
+                <div id="phoneItemBarcodeText" style="font-size:10.5px; font-family:monospace; font-weight:700; color:var(--slate-700);"></div>
+              </div>
+
+              <!-- EDIT ITEM BUTTON AT END OF SCREEN -->
+              <button type="button" class="btn-primary" id="phoneEditItemBtn" data-i18n="editItemBtn" style="width:100%; padding:10px;">✏️ Edit Item Details</button>
+            </div>
+
+            <!-- SCREEN 2: SPECIFICATION & CONNECTED SUB-COMPONENTS -->
+            <div id="phoneScreenSpec" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="phone-screen-header">
+                <button type="button" class="btn-outline" data-phone-back data-i18n="backBtn" style="padding:4px 8px; font-size:10.5px; flex-shrink:0;">← Back</button>
+                <strong data-i18n="specTitle">Item Spec &amp; Components</strong>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+
+              <!-- 1. DETAILED ITEM SPECIFICATION -->
+              <div id="phoneSpecContent" class="card" style="padding:11px; font-size:12px;"></div>
+
+              <!-- 2. CONNECTED SUB-COMPONENTS SECTION -->
+              <div id="specSubComponentsBox" style="background:var(--emerald-light); border:1px solid var(--emerald-border); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:9px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <strong style="font-size:11.5px; color:var(--primary-dark);">🧩 Connected Sub-Components</strong>
+                  <button type="button" class="btn-primary" id="showNewSubFormBtn" style="padding:4px 9px; font-size:10.5px; flex-shrink:0;">+ New</button>
+                </div>
+
+                <div id="specExistingSubList" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+                <!-- FORM SHOWN ONLY AFTER CLICKING "+ NEW" -->
+                <div id="newSubComponentFormContainer" class="hidden" style="background:var(--white); border:1px solid var(--emerald-border); border-radius:10px; padding:9px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
+                    <strong style="font-size:11.5px; color:var(--primary-dark);">New Sub-Component</strong>
+                    <button type="button" class="btn-outline" id="cancelNewSubFormBtn" style="padding:2px 7px; font-size:10px;">Cancel</button>
+                  </div>
+                  <form id="specSubComponentForm" style="display:flex; flex-direction:column; gap:7px;">
+                    <div>
+                      <label class="mini-label">Sub-Component Code *</label>
+                      <input type="text" id="subCodeInput" placeholder="e.g., PART-04" required />
+                    </div>
+                    <div>
+                      <label class="mini-label">Sub-Component Name *</label>
+                      <input type="text" id="subNameInput" placeholder="e.g., Brass Reveal Trim" required />
+                    </div>
+                    <div>
+                      <label class="mini-label">Material / Specification</label>
+                      <input type="text" id="subMaterialInput" placeholder="Brushed PVD Brass 3mm" />
+                    </div>
+                    <div>
+                      <label class="mini-label">📷 Component Photo (Image)</label>
+                      <input type="file" id="subNewPhotoInput" accept="image/*" />
+                    </div>
+                    <div>
+                      <label class="mini-label">🎬 Component Video</label>
+                      <input type="file" id="subNewVideoInput" accept="video/*" />
+                    </div>
+                    <div>
+                      <label class="mini-label">🎙️ Component Voice Note</label>
+                      <div style="display:flex; gap:6px; align-items:center; margin-bottom:5px;">
+                        <button type="button" class="btn-amber" id="subNewRecordVoiceBtn" style="padding:5px 9px; font-size:10.5px;">🎙️ Record Voice</button>
+                        <span id="subNewVoiceRecordStatus" style="font-size:10.5px; color:var(--slate-600);">No voice note recorded</span>
+                      </div>
+                      <input type="file" id="subNewAudioInput" accept="audio/*" />
+                      <audio id="subNewVoicePreviewPlayer" controls class="hidden" style="width:100%; margin-top:5px; height:30px;"></audio>
+                    </div>
+                    <button type="submit" class="btn-emerald" style="width:100%; padding:8px; font-size:11px;">Save Sub-Component &amp; QR ✓</button>
+                  </form>
+                </div>
+
+                <!-- CHILD SUB-COMPONENT DETAILS & EDIT LOGS PANEL (OPENED FROM EXISTING COMPONENT PREVIEW) -->
+                <div id="subComponentChildDetailBox" class="hidden" style="background:var(--white); border:1.5px solid var(--primary-border); border-radius:11px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <strong id="subChildHeaderTitle" style="font-size:11.5px; color:var(--primary-dark); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Sub-Component Details &amp; Logs</strong>
+                    <button type="button" class="btn-outline" id="closeSubChildDetailBtn" style="padding:3px 8px; font-size:10px; flex-shrink:0;">← List</button>
+                  </div>
+
+                  <div id="subChildFullPreview" style="background:var(--linen-50); border:1px solid var(--linen-200); border-radius:9px; padding:8px; font-size:11px; display:flex; flex-direction:column; gap:5px;"></div>
+
+                  <button type="button" class="btn-primary" id="openSubChildEditScreenBtn" style="width:100%; padding:8px; font-size:11px;">
+                    ✏️ Edit Sub-Component Details (Photo, Video &amp; Voice) →
+                  </button>
+
+                  <div style="border-top:1px dashed var(--linen-200); padding-top:8px; display:flex; flex-direction:column; gap:5px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <span class="mini-label" style="margin:0;">📜 Component Edit Logs</span>
+                      <span id="subChildLogsCountBadge" class="badge badge-approved" style="font-size:9px; padding:1px 6px;">0 Logs</span>
+                    </div>
+                    <div id="subChildEditLogsList" style="display:flex; flex-direction:column; gap:5px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SCREEN 2B: CHILD SCREEN — EDIT SUB-COMPONENT DETAILS (WITH IMAGE, VIDEO & VOICE) -->
+            <div id="phoneScreenSubEdit" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="phone-screen-header">
+                <button type="button" class="btn-outline" id="backFromSubEditBtn" data-i18n="backBtn" style="padding:4px 8px; font-size:10.5px; flex-shrink:0;">← Back</button>
+                <strong id="subEditScreenTitle" data-i18n="editSubTitle">Edit Sub-Component</strong>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+
+              <form id="subChildEditForm" class="card" style="padding:11px; display:flex; flex-direction:column; gap:8px;">
+                <div>
+                  <label class="mini-label">Component Name *</label>
+                  <input type="text" id="subEditNameInput" required />
+                </div>
+                <div>
+                  <label class="mini-label">Material / Spec</label>
+                  <input type="text" id="subEditMaterialInput" />
+                </div>
+                <div>
+                  <label class="mini-label">Dimensions / Tolerance</label>
+                  <input type="text" id="subEditDimsInput" placeholder="e.g., 2800 × 24 mm (±0.5mm)" />
+                </div>
+                <div>
+                  <label class="mini-label">📷 Component Photo (Image)</label>
+                  <input type="file" id="subEditPhotoInput" accept="image/*" />
+                </div>
+                <div>
+                  <label class="mini-label">🎬 Component Video</label>
+                  <input type="file" id="subEditVideoInput" accept="video/*" />
+                </div>
+                <div>
+                  <label class="mini-label">🎙️ Component Voice Note</label>
+                  <div style="display:flex; gap:6px; align-items:center; margin-bottom:5px;">
+                    <button type="button" class="btn-amber" id="subRecordVoiceBtn" style="padding:5px 9px; font-size:10.5px;">🎙️ Record Voice</button>
+                    <span id="subVoiceRecordStatus" style="font-size:10.5px; color:var(--slate-600);">No voice note recorded</span>
+                  </div>
+                  <input type="file" id="subEditAudioInput" accept="audio/*" />
+                  <audio id="subVoicePreviewPlayer" controls class="hidden" style="width:100%; margin-top:5px; height:30px;"></audio>
+                </div>
+                <div>
+                  <label class="mini-label">Fabrication / Joinery Notes</label>
+                  <textarea id="subEditNotesInput" rows="2" placeholder="Shop notes for this component..."></textarea>
+                </div>
+                <button type="submit" class="btn-emerald" style="width:100%; padding:9px; font-size:11px;">Save Component Changes ✓</button>
+              </form>
+            </div>
+
+            <!-- SCREEN 3: SUB-PARTS / COMPONENT LIST -->
+            <div id="phoneScreenParts" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="phone-screen-header">
+                <button type="button" class="btn-outline" data-phone-back data-i18n="backBtn" style="padding:4px 8px; font-size:10.5px; flex-shrink:0;">← Back</button>
+                <strong data-i18n="partsTitle">Sub-Parts &amp; Handover</strong>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+              <div id="phonePartsContent" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <!-- SCREEN 4: CLIENT FEEDBACK -->
+            <div id="phoneScreenSnag" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="phone-screen-header">
+                <button type="button" class="btn-outline" data-phone-back data-i18n="backBtn" style="padding:4px 8px; font-size:10.5px; flex-shrink:0;">← Back</button>
+                <strong id="phoneInnerSnagTitle" data-i18n="feedbackTitle">Client Feedback</strong>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+              <form id="phoneSnagForm" class="card" style="padding:11px; display:flex; flex-direction:column; gap:8px;">
+                <div>
+                  <label class="mini-label">Target Sub-Component</label>
+                  <select id="phoneSnagPartSelect"></select>
+                </div>
+                <div>
+                  <label class="mini-label">📷 Image (Photo)</label>
+                  <input type="file" id="feedbackPhotoInput" accept="image/*" />
+                </div>
+                <div>
+                  <label class="mini-label">🎬 Video</label>
+                  <input type="file" id="feedbackVideoInput" accept="video/*" />
+                </div>
+                <div>
+                  <label class="mini-label">🎙️ Voice Note</label>
+                  <div style="display:flex; gap:6px; align-items:center; margin-bottom:5px;">
+                    <button type="button" class="btn-amber" id="feedbackRecordVoiceBtn" style="padding:5px 9px; font-size:10.5px;">🎙️ Record Voice</button>
+                    <span id="feedbackVoiceRecordStatus" style="font-size:10.5px; color:var(--slate-600);">No voice note recorded</span>
+                  </div>
+                  <input type="file" id="feedbackAudioInput" accept="audio/*" />
+                  <audio id="feedbackVoicePreviewPlayer" controls class="hidden" style="width:100%; margin-top:5px; height:30px;"></audio>
+                </div>
+                <div>
+                  <label class="mini-label">Notes *</label>
+                  <textarea id="phoneSnagNotes" rows="3" placeholder="Enter client feedback notes, observations, or requests..." required></textarea>
+                </div>
+                <button type="submit" class="btn-primary" style="width:100%; padding:9px;">Save Client Feedback ✓</button>
+              </form>
+
+              <div id="clientFeedbackLogCard" class="card" style="padding:10px; display:flex; flex-direction:column; gap:7px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <span class="mini-label" style="margin:0;">💬 Client Feedback Log</span>
+                  <span id="clientFeedbackCountBadge" class="badge badge-approved" style="font-size:9.5px; padding:2px 6px;">0 Entries</span>
+                </div>
+                <div id="clientFeedbackLogList" style="display:flex; flex-direction:column; gap:7px;"></div>
+              </div>
+            </div>
+
+            <!-- SCREEN 5: CLIENT CARE RULES -->
+            <div id="phoneScreenCare" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="phone-screen-header">
+                <button type="button" class="btn-outline" data-phone-back data-i18n="backBtn" style="padding:4px 8px; font-size:10.5px; flex-shrink:0;">← Back</button>
+                <strong data-i18n="careTitle">Client Care Rules</strong>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+              <div id="phoneCareContent" class="card" style="padding:12px; font-size:12px; line-height:1.55;"></div>
+            </div>
+
+            <!-- SCREEN 6: CREATE / EDIT FABRICATED ITEM & INLINE NEW SITE (INSIDE MOBILE WINDOW) -->
+            <div id="phoneScreenItemForm" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="phone-screen-header">
+                <button type="button" class="btn-outline" id="closeItemModalBtn" data-i18n="backBtn" style="padding:4px 8px; font-size:10.5px; flex-shrink:0;">← Back</button>
+                <strong id="itemModalTitle" data-i18n="createItemTitle">Create Fabricated Item</strong>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+
+              <div style="font-size:10.5px; font-weight:700; color:var(--primary); background:var(--primary-light); border:1px solid var(--primary-border); border-radius:9px; padding:7px 9px;" id="itemModalSubLabel">
+                OTP-Verified Item Registration
+              </div>
+
+              <form id="itemModalForm" class="card" style="padding:11px; display:flex; flex-direction:column; gap:9px;">
+                <!-- PROJECT SITE SELECTOR + INLINE NEW SITE CREATION (ONLY SHOWN ON NEW ITEM) -->
+                <div id="itemSiteFieldGroup" style="background:var(--linen-50); border:1px solid var(--linen-200); border-radius:10px; padding:9px; display:flex; flex-direction:column; gap:7px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <label class="mini-label" style="margin:0;">Project Site *</label>
+                    <button type="button" class="btn-primary" id="toggleInlineNewSiteBtn" style="padding:3px 8px; font-size:10px;">+ New Site</button>
+                  </div>
+                  <select id="itemSiteSelect"></select>
+
+                  <!-- INLINE NEW SITE CREATION FORM (HIDES ITEM FIELDS WHILE ACTIVE) -->
+                  <div id="inlineNewSiteBox" class="hidden" style="background:var(--white); border:1.5px solid var(--primary-border); border-radius:10px; padding:9px; display:flex; flex-direction:column; gap:7px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <strong style="font-size:11.5px; color:var(--primary-dark);">Register New Project Site</strong>
+                      <button type="button" class="btn-outline" id="cancelInlineNewSiteBtn" style="padding:2px 7px; font-size:10px;">Cancel</button>
+                    </div>
+                    <div>
+                      <label class="mini-label">New Site Name *</label>
+                      <input type="text" id="newSiteNameInput" placeholder="e.g., Horizon Tech Tower — Floor 8" />
+                    </div>
+                    <div>
+                      <label class="mini-label">Client Organization *</label>
+                      <input type="text" id="newSiteClientInput" placeholder="e.g., Horizon Spaces Pvt Ltd" />
+                    </div>
+                    <div>
+                      <label class="mini-label">Site Lead / Engineer</label>
+                      <input type="text" id="newSiteLeadInput" placeholder="e.g., Ar. Devika Nair" />
+                    </div>
+                    <div>
+                      <label class="mini-label">City / Address</label>
+                      <input type="text" id="newSiteLocationInput" placeholder="e.g., Infopark, Kochi" />
+                    </div>
+                    <div>
+                      <label class="mini-label">📍 Geo-Coordinates (Lat, Lng)</label>
+                      <div style="display:flex; gap:6px;">
+                        <input type="text" id="newSiteGeoInput" placeholder="10.0159, 76.3419" style="flex:1;" />
+                        <button type="button" class="btn-outline" id="captureSiteGeoBtn" style="padding:6px 9px; font-size:10.5px;">📡 Capture GPS</button>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="mini-label">📷 Site Photo</label>
+                      <input type="file" id="newSitePhotoInput" accept="image/*" />
+                    </div>
+                    <div>
+                      <label class="mini-label">🎬 Site Video</label>
+                      <input type="file" id="newSiteVideoInput" accept="video/*" />
+                    </div>
+                    <div>
+                      <label class="mini-label">🎙️ Site Voice Note</label>
+                      <div style="display:flex; gap:6px; align-items:center; margin-bottom:5px;">
+                        <button type="button" class="btn-amber" id="siteRecordVoiceBtn" style="padding:5px 9px; font-size:10.5px;">🎙️ Record Voice</button>
+                        <span id="siteVoiceRecordStatus" style="font-size:10.5px; color:var(--slate-600);">No voice recorded</span>
+                      </div>
+                      <input type="file" id="newSiteAudioInput" accept="audio/*" />
+                      <audio id="siteVoicePreviewPlayer" controls class="hidden" style="width:100%; margin-top:5px; height:30px;"></audio>
+                    </div>
+
+                    <!-- MOBILE OTP VERIFICATION GATE FOR NEW SITE CREATION -->
+                    <div id="siteOtpGateBox" style="background:var(--amber-light); border:1px solid var(--amber-border); border-radius:10px; padding:9px;">
+                      <span class="mini-label" style="color:var(--amber-dark);">🔐 Mobile OTP Verification Required to Create Site</span>
+                      <div class="otp-inline-row" style="margin-top:5px;">
+                        <input type="tel" id="siteOtpPhoneInput" placeholder="+91 98765 43210" />
+                        <button type="button" class="btn-amber" id="siteSendOtpBtn">Send OTP</button>
+                        <input type="text" id="siteOtpCodeInput" placeholder="4-digit OTP" maxlength="4" />
+                        <button type="button" class="btn-primary" id="siteVerifyOtpBtn">Verify OTP</button>
+                      </div>
+                      <div id="siteOtpStatusMsg" style="font-size:10.5px; font-weight:700; color:var(--amber-dark); margin-top:5px;">
+                        Enter mobile number and verify OTP before saving site.
+                      </div>
+                    </div>
+
+                    <button type="button" class="btn-emerald" id="saveInlineNewSiteBtn" style="width:100%; padding:9px; font-size:11px;">Save New Project Site ✓</button>
+                  </div>
+                </div>
+
+                <!-- ITEM CREATION / EDIT FIELDS (HIDDEN WHILE CREATING NEW SITE) -->
+                <div id="itemFieldsWrapper" style="display:flex; flex-direction:column; gap:8px;">
+                  <div>
+                    <label class="mini-label">Item Code / ID * (Required)</label>
+                    <input type="text" id="itemCodeInput" placeholder="e.g., FAB-105" required />
+                  </div>
+                  <div>
+                    <label class="mini-label">Item Name</label>
+                    <input type="text" id="itemNameInput" placeholder="e.g., Oak Pantry Island" />
+                  </div>
+                  <div>
+                    <label class="mini-label">Dimensions</label>
+                    <input type="text" id="itemDimsInput" placeholder="2400 × 900 × 900 mm" />
+                  </div>
+                  <div>
+                    <label class="mini-label">Material &amp; Finish</label>
+                    <input type="text" id="itemMaterialInput" placeholder="Marine Ply + Natural Teak Veneer" />
+                  </div>
+                  <div>
+                    <label class="mini-label">Tolerance</label>
+                    <input type="text" id="itemToleranceInput" placeholder="±1.5 mm CNC" />
+                  </div>
+                  <div>
+                    <label class="mini-label">Category Icon</label>
+                    <select id="itemIconInput">
+                      <option value="🪵">🪵 Woodwork / Desk</option>
+                      <option value="🧱">🧱 Wall Panel / Partition</option>
+                      <option value="🗄️">🗄️ Cabinetry / Credenza</option>
+                      <option value="💡">💡 Ceiling / Lighting</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="mini-label">📷 Item Photo</label>
+                    <input type="file" id="itemPhotoInput" accept="image/*" />
+                  </div>
+                  <div>
+                    <label class="mini-label">🎬 Item Video</label>
+                    <input type="file" id="itemVideoInput" accept="video/*" />
+                  </div>
+                  <div>
+                    <label class="mini-label">🎙️ Voice Note</label>
+                    <div style="display:flex; gap:6px; align-items:center; margin-bottom:5px;">
+                      <button type="button" class="btn-amber" id="itemRecordVoiceBtn" style="padding:5px 9px; font-size:10.5px;">🎙️ Record Voice</button>
+                      <span id="itemVoiceRecordStatus" style="font-size:10.5px; color:var(--slate-600);">No voice note recorded</span>
+                    </div>
+                    <input type="file" id="itemAudioFileInput" accept="audio/*" />
+                    <audio id="itemVoicePreviewPlayer" controls class="hidden" style="width:100%; margin-top:5px; height:30px;"></audio>
+                  </div>
+                  <div>
+                    <label class="mini-label">Fabrication Notes</label>
+                    <textarea id="itemNotesInput" rows="2" placeholder="Shop drawing notes..."></textarea>
+                  </div>
+                  <div>
+                    <label class="mini-label">Client Care Rules</label>
+                    <textarea id="itemCareInput" rows="2" placeholder="Wipe with damp microfiber cloth; avoid harsh solvents..."></textarea>
+                  </div>
+
+                  <!-- MOBILE OTP VERIFICATION GATE -->
+                  <div id="itemOtpGateBox" style="background:var(--amber-light); border:1px solid var(--amber-border); border-radius:10px; padding:9px;">
+                    <span class="mini-label" id="itemOtpGateTitle" style="color:var(--amber-dark);">🔐 Mobile OTP Verification Required</span>
+                    <div class="otp-inline-row" style="margin-top:5px;">
+                      <input type="tel" id="itemOtpPhoneInput" placeholder="+91 98765 43210" />
+                      <button type="button" class="btn-amber" id="itemSendOtpBtn">Send OTP</button>
+                      <input type="text" id="itemOtpCodeInput" placeholder="4-digit OTP" maxlength="4" />
+                      <button type="button" class="btn-primary" id="itemVerifyOtpBtn">Verify OTP</button>
+                    </div>
+                    <div id="itemOtpStatusMsg" style="font-size:10.5px; font-weight:700; color:var(--amber-dark); margin-top:5px;">
+                      Enter mobile number and verify OTP before saving.
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn-emerald" id="saveItemSubmitBtn" style="width:100%; padding:10px;">Save Fabricated Item ✓</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- SCREEN 7: APPROVALS & HANDOVER MILESTONE (INSIDE MOBILE WINDOW) -->
+            <div id="phoneScreenSpecApproval" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="phone-screen-header">
+                <button type="button" class="btn-outline" data-phone-back data-i18n="backBtn" style="padding:4px 8px; font-size:10.5px; flex-shrink:0;">← Back</button>
+                <strong data-i18n="approvalsTitle">Approvals &amp; Handover</strong>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+
+              <div style="background:var(--primary-light); border:1px solid var(--primary-border); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+                <span class="mini-label" style="color:var(--primary); margin:0;">🏁 Project Handover Milestone</span>
+                <div style="font-size:12.5px; font-weight:800; color:var(--primary-dark);">Main Item Handover (Clean Tag Strip)</div>
+                <p style="font-size:11px; color:var(--slate-700); line-height:1.4;">
+                  Completing handover strips temporary sub-part tags and locks the latest approved specification.
+                </p>
+                <div id="milestoneStatusAlert" style="padding:8px 9px; border-radius:9px; background:var(--white); border:1px solid var(--primary-border); font-size:11px;"></div>
+                <button type="button" class="btn-emerald" id="completeMilestoneBtn" style="width:100%; padding:9px; font-size:11px;">
+                  ✨ Complete Main Item Handover
+                </button>
+              </div>
+
+              <div id="mobileApprovalQueueCard" class="card" style="padding:10px; display:flex; flex-direction:column; gap:7px;">
+                <span class="mini-label" style="margin:0;">Approval Queue (Sign Off Before Handover)</span>
+                <div id="mobileApprovalQueueList" style="display:flex; flex-direction:column; gap:6px;"></div>
+              </div>
+            </div>
+
+            <!-- SCREEN 8: SITE REPORT (INSIDE MOBILE WINDOW) -->
+            <div id="phoneScreenSiteReport" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="phone-screen-header">
+                <button type="button" class="btn-outline" data-phone-back data-i18n="backBtn" style="padding:4px 8px; font-size:10.5px; flex-shrink:0;">← Back</button>
+                <strong data-i18n="reportTitle">Site Report</strong>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+              <div class="card" style="padding:10px;">
+                <div id="siteReportTitle" style="font-size:12px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Site Report</div>
+                <div id="siteReportSubtitle" style="font-size:10.5px; color:var(--slate-500); margin-bottom:8px;"></div>
+                <div id="siteReportStats" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-bottom:8px;"></div>
+                <div id="siteReportList" style="display:flex; flex-direction:column; gap:6px;"></div>
+              </div>
+            </div>
+
+            <footer style="text-align:center; padding:8px 6px 2px; font-size:10px; font-weight:700; color:var(--slate-500); border-top:1px dashed var(--linen-200);">
+              Powered by DoWell Research
+            </footer>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const SITES = [
+      {
+        id: "SITE-01",
+        name: "Meridian Executive Tower — Level 14",
+        client: "Meridian Commercial Spaces",
+        lead: "Ar. Rohan Kulkarni",
+        location: "BKC, Mumbai",
+        geo: "19.0653, 72.8687",
+        photoUrl: "",
+        videoUrl: "",
+        audioUrl: ""
+      },
+      {
+        id: "SITE-02",
+        name: "Kochi Waterfront Hub — Block B",
+        client: "Malabar Estates & Interiors",
+        lead: "Er. Ananya Menon",
+        location: "Marine Drive, Kochi",
+        geo: "9.9781, 76.2764",
+        photoUrl: "",
+        videoUrl: "",
+        audioUrl: ""
+      }
+    ];
+
+    const JOBS = [
+      {
+        id: "FAB-101",
+        siteId: "SITE-01",
+        stickerCode: "STK-001",
+        icon: "🪵",
+        name: "Fluted Teak Reception Desk",
+        dimensions: "2800 × 950 × 1050 mm",
+        material: "Burma Teak Veneer + Matte PU + Corian Top",
+        tolerance: "±1.0 mm CNC",
+        notes: "Concealed cable grommets; reeded front fascia with warm 2700K LED grazing.",
+        careRules: "Wipe with a soft dry or slightly damp microfiber cloth; avoid abrasive pads or harsh chemicals.",
+        imageUrl: "https://placehold.co/600x360/7c471b/fdf9f4?text=FAB-101+Fluted+Teak+Desk",
+        videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        audioUrl: "sample-voice",
+        handoverClean: false,
+        versions: [
+          {
+            version: 1,
+            timestamp: "Initial Approved",
+            name: "Fluted Teak Reception Desk",
+            dimensions: "2800 × 950 × 1050 mm",
+            material: "Burma Teak Veneer + Matte PU + Corian Top",
+            tolerance: "±1.0 mm CNC",
+            notes: "Concealed cable grommets; reeded front fascia with warm 2700K LED grazing.",
+            careRules: "Wipe with a soft dry or slightly damp microfiber cloth; avoid abrasive pads or harsh chemicals.",
+            imageUrl: "https://placehold.co/600x360/7c471b/fdf9f4?text=FAB-101+Fluted+Teak+Desk",
+            videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            audioUrl: "sample-voice"
+          }
+        ],
+        parts: [
+          {
+            code: "PART-01",
+            name: "Fluted Teak Front Apron",
+            material: "Burma Teak 24mm",
+            dimensions: "2800 × 980 × 24 mm (±0.8mm)",
+            notes: "Vertical 18mm reeded CNC profile with matte PU coat.",
+            stickerCode: "STK-004",
+            imageUrl: "",
+            videoUrl: "",
+            audioUrl: "",
+            logs: [
+              { id: "SUB-101", timestamp: "Initial Spec", summary: "Registered sub-component Fluted Teak Front Apron (Burma Teak 24mm)" }
+            ]
+          },
+          {
+            code: "PART-02",
+            name: "Corian Countertop Slab",
+            material: "DuPont Corian 19mm",
+            dimensions: "2800 × 950 × 19 mm (±0.5mm)",
+            notes: "Seamless thermoformed mitered front waterfall edge.",
+            stickerCode: "STK-005",
+            imageUrl: "",
+            videoUrl: "",
+            audioUrl: "",
+            logs: [
+              { id: "SUB-102", timestamp: "Initial Spec", summary: "Registered sub-component Corian Countertop Slab (DuPont Corian 19mm)" },
+              { id: "SUB-103", timestamp: "Revision 1", summary: "Corian edge chamfer radius updated to 3mm" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "FAB-102",
+        siteId: "SITE-01",
+        stickerCode: "STK-002",
+        icon: "🧱",
+        name: "Acoustic Louver Wall Panel",
+        dimensions: "4200 × 3000 × 65 mm",
+        material: "White Oak Slats + PET Acoustic Felt Backing",
+        tolerance: "±1.5 mm Laser Alignment",
+        notes: "NRC 0.85 acoustic rating; concealed French cleat mounting.",
+        careRules: "Vacuum felt grooves gently with soft brush attachment; maintain indoor RH between 40–60%.",
+        imageUrl: "https://placehold.co/600x360/1f7a68/fdfbf7?text=FAB-102+Acoustic+Wall+Panel",
+        videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        audioUrl: "sample-voice",
+        handoverClean: false,
+        versions: [
+          {
+            version: 1,
+            timestamp: "Initial Approved",
+            name: "Acoustic Louver Wall Panel",
+            dimensions: "4200 × 3000 × 65 mm",
+            material: "White Oak Slats + PET Acoustic Felt Backing",
+            tolerance: "±1.5 mm Laser Alignment",
+            notes: "NRC 0.85 acoustic rating; concealed French cleat mounting.",
+            careRules: "Vacuum felt grooves gently with soft brush attachment; maintain indoor RH between 40–60%.",
+            imageUrl: "https://placehold.co/600x360/1f7a68/fdfbf7?text=FAB-102+Acoustic+Wall+Panel",
+            videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            audioUrl: "sample-voice"
+          }
+        ],
+        parts: [
+          {
+            code: "PART-01",
+            name: "Acoustic Backing Frame",
+            material: "MR MDF + 9mm PET Felt",
+            dimensions: "4200 × 3000 × 27 mm (±1.0mm)",
+            notes: "Class-A fire-retardant charcoal PET felt acoustic core.",
+            stickerCode: "STK-006",
+            imageUrl: "",
+            videoUrl: "",
+            audioUrl: "",
+            logs: [
+              { id: "SUB-201", timestamp: "Initial Spec", summary: "Registered sub-component Acoustic Backing Frame (MR MDF + 9mm PET Felt)" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "FAB-201",
+        siteId: "SITE-02",
+        stickerCode: "STK-003",
+        icon: "🗄️",
+        name: "Executive Boardroom Credenza",
+        dimensions: "3200 × 550 × 780 mm",
+        material: "Smoked Eucalyptus Veneer + Brushed Bronze",
+        tolerance: "±1.0 mm",
+        notes: "Soft-close Blum Legrabox drawers with ventilated AV bay.",
+        careRules: "Clean veneer along the grain with slightly damp lint-free cloth; wipe dry immediately.",
+        imageUrl: "https://placehold.co/600x360/0a342f/fdfbf7?text=FAB-201+Boardroom+Credenza",
+        videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        audioUrl: "sample-voice",
+        handoverClean: true,
+        versions: [
+          {
+            version: 1,
+            timestamp: "Initial Approved",
+            name: "Executive Boardroom Credenza",
+            dimensions: "3200 × 550 × 780 mm",
+            material: "Smoked Eucalyptus Veneer + Brushed Bronze",
+            tolerance: "±1.0 mm",
+            notes: "Soft-close Blum Legrabox drawers with ventilated AV bay.",
+            careRules: "Clean veneer along the grain with slightly damp lint-free cloth; wipe dry immediately.",
+            imageUrl: "https://placehold.co/600x360/0a342f/fdfbf7?text=FAB-201+Boardroom+Credenza",
+            videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            audioUrl: "sample-voice"
+          }
+        ],
+        parts: [
+          {
+            code: "PART-01",
+            name: "Smoked Eucalyptus Carcass",
+            material: "BWP Ply + Veneer",
+            dimensions: "3200 × 550 × 620 mm (±1.0mm)",
+            notes: "Book-matched smoked eucalyptus veneer with concealed hinges.",
+            stickerCode: "STK-003-P1",
+            imageUrl: "",
+            videoUrl: "",
+            audioUrl: "",
+            logs: [
+              { id: "SUB-301", timestamp: "Initial Spec", summary: "Registered sub-component Smoked Eucalyptus Carcass (BWP Ply + Veneer)" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const AUDIT_LOGS = [
+      { id: "LOG-901", jobId: "FAB-101", category: "Specification", target: "FAB-101", summary: "Initial CNC shop drawing & veneer sample approved", status: "Approved" },
+      { id: "LOG-902", jobId: "FAB-101", category: "Sub-Component", target: "PART-02", summary: "Corian edge chamfer radius updated to 3mm", status: "Pending" },
+      { id: "LOG-903", jobId: "FAB-102", category: "Specification", target: "FAB-102", summary: "Acoustic felt fire-retardant certificate verified", status: "Approved" }
+    ];
+
+    const CLIENT_FEEDBACK_LOGS = [
+      {
+        id: "FB-101",
+        jobId: "FAB-101",
+        target: "PART-01 — Fluted Teak Front Apron",
+        timestamp: "Site Walk • Approved",
+        notes: "Client appreciated the warm teak grain tone and requested soft-close check on the service hatch.",
+        imageUrl: "",
+        videoUrl: "",
+        audioUrl: ""
+      }
+    ];
+
+    const STICKERS = [
+      { code: "STK-001", jobId: "FAB-101" },
+      { code: "STK-002", jobId: "FAB-102" },
+      { code: "STK-003", jobId: "FAB-201" },
+      { code: "STK-007", jobId: null },
+      { code: "STK-008", jobId: null },
+      { code: "STK-009", jobId: null },
+      { code: "STK-010", jobId: null }
+    ];
+
+    let activeSiteId = "SITE-01";
+    let activeJobId = "FAB-101";
+    let workflowUnlocked = false;
+    let activePhoneScreen = "scanner";
+    let previousPhoneScreen = "home";
+    let editingJobId = null;
+    let pendingBlankStickerCode = null;
+    let activeSubPartCode = null;
+    let currentLang = "en";
+
+    let siteGeneratedOtp = null;
+    let siteOtpVerified = false;
+    let itemGeneratedOtp = null;
+    let itemOtpVerified = false;
+    let siteRecordedAudioUrl = "";
+    let itemRecordedAudioUrl = "";
+    let subNewRecordedAudioUrl = "";
+    let subEditRecordedAudioUrl = "";
+    let feedbackRecordedAudioUrl = "";
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) {
+          resolve("");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Failed to read file"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function playSampleVoiceNote(playerEl) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+        if (playerEl) {
+          playerEl.setAttribute("data-sample-played", "true");
+        }
+      } catch (_err) {}
+    }
+
+    const UI_TRANSLATIONS = {
+      en: {
+        step1Scan: "Step 1 • QR Sticker Scan",
+        scanTitle: "Scan Pre-Printed QR Sticker",
+        scanDesc: "Select or scan a pre-printed QR sticker. Bound stickers open the item's latest approved view; blank stickers open Step 2 to link an item & site.",
+        selectStickerLabel: "Select QR Sticker Option",
+        scanBtn: "📷 Scan Selected QR Sticker",
+        homeLabel: "Item Lifecycle Home",
+        cardSpec: "Specification",
+        cardSpecSub: "Dimensions, finish, media & sub-components",
+        cardCare: "Client Care Rules",
+        cardCareSub: "Surface care & warranty guidelines",
+        overviewLabel: "Active Scanned Item Overview",
+        approvalsBtnShort: "✅ Approvals",
+        reportBtnShort: "📊 Report",
+        historyLabel: "Verification & Change History",
+        boundQrLabel: "Bound Item QR Sticker & Linear Barcode",
+        editItemBtn: "✏️ Edit Item Details",
+        backBtn: "← Back",
+        specTitle: "Item Spec & Components",
+        editSubTitle: "Edit Sub-Component",
+        partsTitle: "Sub-Parts & Handover",
+        feedbackTitle: "Client Feedback",
+        careTitle: "Client Care Rules",
+        createItemTitle: "Create Fabricated Item",
+        approvalsTitle: "Approvals & Handover",
+        reportTitle: "Site Report"
+      },
+      hi: {
+        step1Scan: "चरण 1 • QR स्टिकर स्कैन",
+        scanTitle: "प्री-प्रिंटेड QR स्टिकर स्कैन करें",
+        scanDesc: "प्री-प्रिंटेड QR स्टिकर चुनें या स्कैन करें। लिंक किए गए स्टिकर स्वीकृत विवरण खोलते हैं; खाली स्टिकर आइटम और साइट जोड़ते हैं।",
+        selectStickerLabel: "QR स्टिकर विकल्प चुनें",
+        scanBtn: "📷 चयनित QR स्टिकर स्कैन करें",
+        homeLabel: "आइटम लाइफ़साइकिल होम",
+        cardSpec: "विवरण (Spec)",
+        cardSpecSub: "आयाम, फ़िनिश, मीडिया और सब-पार्ट्स",
+        cardCare: "केयर नियम",
+        cardCareSub: "सतह की देखभाल और वारंटी नियम",
+        overviewLabel: "सक्रिय स्कैन आइटम का अवलोकन",
+        approvalsBtnShort: "✅ अनुमोदन",
+        reportBtnShort: "📊 रिपोर्ट",
+        historyLabel: "सत्यापन और बदलाव इतिहास",
+        boundQrLabel: "लिंक QR स्टिकर और बारकोड",
+        editItemBtn: "✏️ आइटम विवरण संपादित करें",
+        backBtn: "← वापस",
+        specTitle: "आइटम विवरण और सब-पार्ट्स",
+        editSubTitle: "सब-पार्ट संपादित करें",
+        partsTitle: "सब-पार्ट्स और हैंडओवर",
+        feedbackTitle: "क्लाइंट फ़ीडबैक",
+        careTitle: "केयर नियम",
+        createItemTitle: "नया आइटम बनाएं",
+        approvalsTitle: "अनुमोदन और हैंडओवर",
+        reportTitle: "साइट रिपोर्ट"
+      },
+      ml: {
+        step1Scan: "ഘട്ടം 1 • QR സ്റ്റിക്കർ സ്കാൻ",
+        scanTitle: "പ്രിന്റ് ചെയ്ത QR സ്റ്റിക്കർ സ്കാൻ ചെയ്യുക",
+        scanDesc: "ഒരു QR സ്റ്റിക്കർ തിരഞ്ഞെടുക്കുകയോ സ്കാൻ ചെയ്യുകയോ ചെയ്യുക. ലിങ്ക് ചെയ്തവ വിശദാംശങ്ങൾ തുറക്കും; പുതിയവ സൈറ്റും ഇനവും ചേർക്കും.",
+        selectStickerLabel: "QR സ്റ്റിക്കർ തിരഞ്ഞെടുക്കുക",
+        scanBtn: "📷 തിരഞ്ഞെടുത്ത QR സ്റ്റിക്കർ സ്കാൻ ചെയ്യുക",
+        homeLabel: "ഇനം ഹോം",
+        cardSpec: "സ്പെസിഫിക്കേഷൻ",
+        cardSpecSub: "അളവുകൾ, ഫിനിഷ്, മീഡിയ & ഉപഭാഗങ്ങൾ",
+        cardCare: "പരിപാലന നിയമങ്ങൾ",
+        cardCareSub: "ഉപരിതല സംരക്ഷണവും വാറന്റിയും",
+        overviewLabel: "സ്കാൻ ചെയ്ത ഇനത്തിന്റെ വിവരങ്ങൾ",
+        approvalsBtnShort: "✅ അംഗീകാരം",
+        reportBtnShort: "📊 റിപ്പോർട്ട്",
+        historyLabel: "പരിശോധനയും മാറ്റങ്ങളുടെ ചരിത്രവും",
+        boundQrLabel: "QR സ്റ്റിക്കറും ബാർകോഡും",
+        editItemBtn: "✏️ ഇനം വിവരങ്ങൾ മാറ്റുക",
+        backBtn: "← തിരികെ",
+        specTitle: "വിവരങ്ങളും ഉപഭാഗങ്ങളും",
+        editSubTitle: "ഉപഭാഗം തിരുത്തുക",
+        partsTitle: "ഉപഭാഗങ്ങളും കൈമാറ്റവും",
+        feedbackTitle: "ക്ലയന്റ് ഫീഡ്ബാക്ക്",
+        careTitle: "പരിപാലന നിയമങ്ങൾ",
+        createItemTitle: "പുതിയ ഇനം ചേർക്കുക",
+        approvalsTitle: "അംഗീകാരവും കൈമാറ്റവും",
+        reportTitle: "സൈറ്റ് റിപ്പോർട്ട്"
+      },
+      ta: {
+        step1Scan: "படி 1 • QR ஸ்டிக்கர் ஸ்கேன்",
+        scanTitle: "QR ஸ்டிக்கரை ஸ்கேன் செய்யவும்",
+        scanDesc: "QR ஸ்டிக்கரைத் தேர்ந்தெடுக்கவும் அல்லது ஸ்கேன் செய்யவும். இணைக்கப்பட்டவை விவரங்களைக் காட்டும்; புதியவை தளம் மற்றும் உருப்படியை இணைக்கும்.",
+        selectStickerLabel: "QR ஸ்டிக்கர் விருப்பத்தைத் தேர்ந்தெடுக்கவும்",
+        scanBtn: "📷 QR ஸ்டிக்கரை ஸ்கேன் செய்க",
+        homeLabel: "உருப்படி முகப்பு",
+        cardSpec: "விவரக்குறிப்பு",
+        cardSpecSub: "அளவுகள், பூச்சு, மீடியா & துணை பாகங்கள்",
+        cardCare: "பராமரிப்பு விதிகள்",
+        cardCareSub: "மேற்பரப்பு பராமரிப்பு & உத்தரவாதம்",
+        overviewLabel: "ஸ்கேன் செய்யப்பட்ட உருப்படி விவரம்",
+        approvalsBtnShort: "✅ ஒப்புதல்",
+        reportBtnShort: "📊 அறிக்கை",
+        historyLabel: "சரிபார்ப்பு மற்றும் மாற்ற வரலாறு",
+        boundQrLabel: "QR ஸ்டிக்கர் & பார்கோடு",
+        editItemBtn: "✏️ உருப்படி விவரங்களைத் திருத்து",
+        backBtn: "← பின்செல்",
+        specTitle: "விவரக்குறிப்பு & பாகங்கள்",
+        editSubTitle: "துணைப் பாகத்தைத் திருத்து",
+        partsTitle: "துணைப் பாகங்கள் & ஒப்படைப்பு",
+        feedbackTitle: "வாடிக்கையாளர் கருத்து",
+        careTitle: "பராமரிப்பு விதிகள்",
+        createItemTitle: "புதிய உருப்படியை உருவாக்கு",
+        approvalsTitle: "ஒப்புதல் & ஒப்படைப்பு",
+        reportTitle: "தள அறிக்கை"
+      }
+    };
+
+    const LANG_OPTIONS = [
+      { code: "en", label: "English" },
+      { code: "hi", label: "हिन्दी (Hindi)" },
+      { code: "ml", label: "മലയാളം (Malayalam)" },
+      { code: "ta", label: "தமிழ் (Tamil)" },
+      { code: "as", label: "অসমীয়া (Assamese)" },
+      { code: "bn", label: "বাংলা (Bengali)" },
+      { code: "brx", label: "बड़ो (Bodo)" },
+      { code: "doi", label: "डोगरी (Dogri)" },
+      { code: "gu", label: "ગુજરાતી (Gujarati)" },
+      { code: "kn", label: "ಕನ್ನಡ (Kannada)" },
+      { code: "ks", label: "कॉशुर / كٲشُر (Kashmiri)" },
+      { code: "kok", label: "कोंकणी (Konkani)" },
+      { code: "mai", label: "मैथिली (Maithili)" },
+      { code: "mni", label: "মৈতৈলোন্ (Manipuri)" },
+      { code: "mr", label: "मराठी (Marathi)" },
+      { code: "ne", label: "नेपाली (Nepali)" },
+      { code: "or", label: "ଓଡ଼ିଆ (Odia)" },
+      { code: "pa", label: "ਪੰਜਾਬੀ (Punjabi)" },
+      { code: "sa", label: "संस्कृतम् (Sanskrit)" },
+      { code: "sat", label: "ᱥᱟᱱᱛᱟᱲᱤ (Santali)" },
+      { code: "sd", label: "سنڌي / सिन्धी (Sindhi)" },
+      { code: "te", label: "తెలుగు (Telugu)" },
+      { code: "ur", label: "اردو (Urdu)" }
+    ];
+
+    function getTranslatedLabel(key) {
+      const exactDict = UI_TRANSLATIONS[currentLang];
+      if (exactDict && exactDict[key]) return exactDict[key];
+      const baseEn = UI_TRANSLATIONS.en[key] || "";
+      const langObj = LANG_OPTIONS.find(l => l.code === currentLang);
+      if (!langObj || currentLang === "en") return baseEn;
+      return `${baseEn} • ${langObj.label}`;
+    }
+
+    function syncLanguageSelectors() {
+      document.querySelectorAll("[data-lang-select]").forEach(sel => {
+        if (sel.options.length !== LANG_OPTIONS.length) {
+          sel.innerHTML = LANG_OPTIONS.map(opt => `<option value="${opt.code}">${opt.label}</option>`).join("");
+        }
+        sel.value = currentLang;
+      });
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        const translated = getTranslatedLabel(key);
+        if (translated) el.textContent = translated;
+      });
+    }
+
+    function setupVoiceRecorder(btnId, statusId, playerId, onAudioReady) {
+      const btn = document.getElementById(btnId);
+      const statusEl = document.getElementById(statusId);
+      const playerEl = document.getElementById(playerId);
+      if (!btn || !statusEl) return;
+
+      let mediaRecorder = null;
+      let chunks = [];
+      let recording = false;
+
+      btn.addEventListener("click", async () => {
+        if (!recording) {
+          try {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+              const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              chunks = [];
+              mediaRecorder = new MediaRecorder(stream);
+              mediaRecorder.ondataavailable = e => {
+                if (e.data && e.data.size > 0) chunks.push(e.data);
+              };
+              mediaRecorder.onstop = () => {
+                stream.getTracks().forEach(t => t.stop());
+                const blob = new Blob(chunks, { type: "audio/webm" });
+                const reader = new FileReader();
+                reader.onload = () => {
+                  const dataUrl = String(reader.result || "");
+                  onAudioReady(dataUrl);
+                  if (playerEl) {
+                    playerEl.src = dataUrl;
+                    playerEl.classList.remove("hidden");
+                  }
+                  statusEl.textContent = "✓ Voice note recorded";
+                };
+                reader.readAsDataURL(blob);
+              };
+              mediaRecorder.start();
+              recording = true;
+              btn.textContent = "⏹ Stop Recording";
+              statusEl.textContent = "Recording voice note...";
+              return;
+            }
+          } catch (_err) {}
+
+          onAudioReady("sample-voice");
+          if (playerEl) {
+            playerEl.classList.remove("hidden");
+            playerEl.addEventListener("play", () => playSampleVoiceNote(playerEl), { once: true });
+          }
+          playSampleVoiceNote(playerEl);
+          statusEl.textContent = "✓ Sample voice note attached";
+        } else {
+          recording = false;
+          btn.textContent = "🎙️ Record Voice";
+          if (mediaRecorder && mediaRecorder.state !== "inactive") {
+            mediaRecorder.stop();
+          }
+        }
+      });
+    }
+
+    function getActiveJob() {
+      return JOBS.find(j => j.id === activeJobId) || JOBS[0];
+    }
+
+    function getSiteById(siteId) {
+      return SITES.find(s => s.id === siteId) || SITES[0];
+    }
+
+    function renderQrIntoElement(el, text, size = 92) {
+      if (!el) return;
+      el.innerHTML = "";
+      if (typeof window.QRCode === "function") {
+        try {
+          new window.QRCode(el, {
+            text: String(text || "PURETRACE-FAB"),
+            width: size,
+            height: size,
+            colorDark: "#361b07",
+            colorLight: "#ffffff",
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+          return;
+        } catch (_e) {}
+      }
+      el.innerHTML = `<div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--slate-300);font-size:10px;font-family:monospace;padding:4px;text-align:center;">${text}</div>`;
+    }
+
+    function renderAll() {
+      const job = getActiveJob();
+      const site = getSiteById(job.siteId);
+      const latestVer = job.versions && job.versions.length ? job.versions[job.versions.length - 1] : job;
+      const verNum = latestVer.version || 1;
+
+      const badge = document.getElementById("phoneTopStickerBadge");
+      if (badge) {
+        badge.textContent = workflowUnlocked
+          ? `STICKER: ${job.stickerCode} • ${job.id}`
+          : "READY TO SCAN QR STICKER";
+      }
+
+      const actionsCluster = document.getElementById("phoneTopActionsCluster");
+      if (actionsCluster) {
+        actionsCluster.classList.toggle("hidden", !workflowUnlocked);
+      }
+
+      const titleEl = document.getElementById("phoneItemTitle");
+      if (titleEl) titleEl.textContent = job.name;
+
+      const dimsEl = document.getElementById("phoneItemDims");
+      if (dimsEl) dimsEl.textContent = job.dimensions;
+
+      const siteLockEl = document.getElementById("phoneSiteLockLabel");
+      if (siteLockEl) siteLockEl.textContent = `📍 ${site.name} — ${site.location}`;
+
+      const codeChip = document.getElementById("phoneItemCodeChip");
+      if (codeChip) codeChip.textContent = `${job.id} • v${verNum}`;
+
+      const statusChip = document.getElementById("phoneStatusChip");
+      if (statusChip) {
+        statusChip.textContent = job.handoverClean ? "🏁 Handed Over" : "✓ Approved Spec";
+      }
+
+      const heroThumb = document.getElementById("phoneHeroThumb");
+      if (heroThumb) {
+        if (job.imageUrl) {
+          heroThumb.innerHTML = `<img src="${job.imageUrl}" alt="${job.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.textContent='${job.icon || "🪵"}';" />`;
+        } else {
+          heroThumb.textContent = job.icon || "🪵";
+        }
+      }
+
+      const partsTitle = document.getElementById("phoneCardPartsTitle");
+      const partsSub = document.getElementById("phoneCardPartsSub");
+      if (partsTitle) {
+        partsTitle.textContent = job.handoverClean ? "Handover Complete" : `Sub-Parts (${job.parts.length})`;
+      }
+      if (partsSub) {
+        partsSub.textContent = job.handoverClean ? "Clean tag strip active" : "Sub-components & QR stickers";
+      }
+
+      const overviewBox = document.getElementById("mobileItemOverviewBox");
+      if (overviewBox) {
+        let mediaHtml = "";
+        if (job.imageUrl) {
+          mediaHtml += `<img src="${job.imageUrl}" alt="${job.name}" style="width:100%;max-height:120px;object-fit:cover;border-radius:7px;margin-top:4px;" onerror="this.style.display='none';" />`;
+        }
+        if (job.videoUrl) {
+          mediaHtml += `<video src="${job.videoUrl}" controls style="width:100%;max-height:120px;border-radius:7px;margin-top:4px;"></video>`;
+        }
+        if (job.audioUrl) {
+          mediaHtml += `<div style="margin-top:4px;font-size:10.5px;color:var(--primary-dark);font-weight:700;">🎙️ Voice note attached</div>`;
+        }
+        overviewBox.innerHTML = `
+          <div><strong>ID:</strong> ${job.id} • <strong>Sticker:</strong> ${job.stickerCode}</div>
+          <div><strong>Material:</strong> ${job.material}</div>
+          <div><strong>Tolerance:</strong> ${job.tolerance || "Standard"}</div>
+          <div><strong>Notes:</strong> ${job.notes || "—"}</div>
+          ${mediaHtml}
+        `;
+      }
+
+      const pendingBadge = document.getElementById("mobilePendingCountBadge");
+      const auditListEl = document.getElementById("mobileAuditLogList");
+      if (auditListEl) {
+        if (job.handoverClean) {
+          if (pendingBadge) {
+            pendingBadge.textContent = "Hidden";
+            pendingBadge.className = "badge badge-approved";
+          }
+          auditListEl.innerHTML = `<div style="font-size:10.5px;color:var(--slate-500);">Logs hidden after item handover.</div>`;
+        } else {
+          const jobLogs = AUDIT_LOGS.filter(l => l.jobId === job.id);
+          const pendingCount = jobLogs.filter(l => l.status !== "Approved").length;
+          if (pendingBadge) {
+            pendingBadge.textContent = `${pendingCount} Pending`;
+            pendingBadge.className = pendingCount > 0 ? "badge badge-pending" : "badge badge-approved";
+          }
+          auditListEl.innerHTML = jobLogs.length
+            ? jobLogs.map(l => `
+                <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:8px;padding:6px 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+                  <div style="min-width:0;">
+                    <div style="font-weight:700;color:var(--slate-800);">${l.category} • ${l.target}</div>
+                    <div style="color:var(--slate-600);">${l.summary}</div>
+                  </div>
+                  <span class="badge ${l.status === "Approved" ? "badge-approved" : "badge-pending"}">${l.status}</span>
+                </div>
+              `).join("")
+            : `<div style="font-size:10.5px;color:var(--slate-500);">No change logs recorded yet.</div>`;
+        }
+      }
+
+      const qrBox = document.getElementById("phoneItemQrBox");
+      renderQrIntoElement(qrBox, `PURETRACE-FAB|${job.id}|${job.stickerCode}`, 88);
+
+      const barcodeText = document.getElementById("phoneItemBarcodeText");
+      if (barcodeText) {
+        barcodeText.textContent = `*${job.id}-${job.stickerCode}*`;
+      }
+
+      renderSpecAndSubComponents();
+      renderPartsScreen();
+      renderClientFeedbackLog();
+      renderCareScreen();
+      renderSpecApprovalView();
+      renderSiteReportView();
+      syncLanguageSelectors();
+    }
+
+    function renderSpecAndSubComponents() {
+      const job = getActiveJob();
+      const site = getSiteById(job.siteId);
+      const latestVer = job.versions && job.versions.length ? job.versions[job.versions.length - 1] : job;
+      const verPill = document.getElementById("specScreenVersionPill");
+      if (verPill) verPill.textContent = `v${latestVer.version || 1}`;
+
+      const specEl = document.getElementById("phoneSpecContent");
+      if (specEl) {
+        let mediaBlock = "";
+        if (job.imageUrl) {
+          mediaBlock += `<img src="${job.imageUrl}" alt="${job.name}" style="width:100%;max-height:150px;object-fit:cover;border-radius:9px;margin-top:6px;" onerror="this.style.display='none';" />`;
+        }
+        if (job.videoUrl) {
+          mediaBlock += `<video src="${job.videoUrl}" controls style="width:100%;max-height:150px;border-radius:9px;margin-top:6px;"></video>`;
+        }
+        if (job.audioUrl) {
+          mediaBlock += `<div style="margin-top:6px;padding:6px 8px;background:var(--primary-light);border-radius:8px;font-size:11px;font-weight:700;color:var(--primary-dark);">🎙️ Voice specification note attached</div>`;
+        }
+
+        const versionsHtml = (job.versions || []).slice().reverse().map(v => `
+          <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:8px;padding:6px 8px;font-size:10.5px;">
+            <strong>v${v.version}</strong> • ${v.timestamp || "Approved"} — ${v.dimensions}
+          </div>
+        `).join("");
+
+        specEl.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+            <strong style="font-size:13px;color:var(--primary-dark);">${job.name}</strong>
+            <span class="badge badge-approved">${job.id}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;font-size:11.5px;">
+            <div><strong>Site:</strong> ${site.name} (${site.location})</div>
+            <div><strong>Dimensions:</strong> ${job.dimensions}</div>
+            <div><strong>Material &amp; Finish:</strong> ${job.material}</div>
+            <div><strong>Tolerance:</strong> ${job.tolerance || "Standard"}</div>
+            <div><strong>Fabrication Notes:</strong> ${job.notes || "—"}</div>
+            <div><strong>Care Guidelines:</strong> ${job.careRules || "—"}</div>
+          </div>
+          ${mediaBlock}
+          <div style="margin-top:9px;padding-top:8px;border-top:1px dashed var(--linen-200);display:flex;flex-direction:column;gap:5px;">
+            <span class="mini-label" style="margin:0;">Version History</span>
+            ${versionsHtml}
+          </div>
+        `;
+      }
+
+      const listEl = document.getElementById("specExistingSubList");
+      if (listEl) {
+        if (!job.parts.length) {
+          listEl.innerHTML = `<div style="font-size:11px;color:var(--slate-600);background:var(--white);border-radius:9px;padding:8px;">No sub-components connected yet. Click <strong>+ New</strong> to add one.</div>`;
+        } else {
+          listEl.innerHTML = job.parts.map(part => `
+            <div style="background:var(--white);border:1px solid var(--emerald-border);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:5px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong style="font-size:11.5px;color:var(--primary-dark);">${part.code} • ${part.name}</strong>
+                <span class="badge badge-approved" style="font-size:9.5px;">${part.stickerCode || "QR"}</span>
+              </div>
+              <div style="font-size:10.5px;color:var(--slate-600);">${part.material} • ${part.dimensions || "Standard"}</div>
+              <div style="display:flex;gap:6px;margin-top:2px;">
+                <button type="button" class="btn-outline" data-open-sub-detail="${part.code}" style="padding:4px 8px;font-size:10px;flex:1;">Inspect &amp; Logs</button>
+                <button type="button" class="btn-primary" data-open-sub-edit="${part.code}" style="padding:4px 8px;font-size:10px;flex:1;">Edit Media</button>
+              </div>
+            </div>
+          `).join("");
+
+          listEl.querySelectorAll("[data-open-sub-detail]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              openSubComponentChildDetail(btn.getAttribute("data-open-sub-detail"));
+            });
+          });
+
+          listEl.querySelectorAll("[data-open-sub-edit]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              openSubComponentEditScreen(btn.getAttribute("data-open-sub-edit"));
+            });
+          });
+        }
+      }
+    }
+
+    function openSubComponentChildDetail(partCode) {
+      const job = getActiveJob();
+      const part = job.parts.find(p => p.code === partCode);
+      if (!part) return;
+      activeSubPartCode = part.code;
+
+      const box = document.getElementById("subComponentChildDetailBox");
+      const titleEl = document.getElementById("subChildHeaderTitle");
+      const previewEl = document.getElementById("subChildFullPreview");
+      const logsBadge = document.getElementById("subChildLogsCountBadge");
+      const logsList = document.getElementById("subChildEditLogsList");
+
+      if (titleEl) titleEl.textContent = `${part.code} — ${part.name}`;
+      if (previewEl) {
+        let mediaPreview = "";
+        if (part.imageUrl) {
+          mediaPreview += `<img src="${part.imageUrl}" alt="${part.name}" style="width:100%;max-height:120px;object-fit:cover;border-radius:7px;margin-top:4px;" onerror="this.style.display='none';" />`;
+        }
+        if (part.videoUrl) {
+          mediaPreview += `<video src="${part.videoUrl}" controls style="width:100%;max-height:120px;border-radius:7px;margin-top:4px;"></video>`;
+        }
+        if (part.audioUrl) {
+          mediaPreview += `<div style="margin-top:4px;font-weight:700;color:var(--primary-dark);">🎙️ Voice note attached</div>`;
+        }
+        previewEl.innerHTML = `
+          <div><strong>Material:</strong> ${part.material}</div>
+          <div><strong>Dimensions:</strong> ${part.dimensions || "Standard"}</div>
+          <div><strong>Sticker:</strong> ${part.stickerCode || "Unbound"}</div>
+          <div><strong>Notes:</strong> ${part.notes || "—"}</div>
+          ${mediaPreview}
+        `;
+      }
+
+      if (logsList) {
+        if (job.handoverClean) {
+          if (logsBadge) logsBadge.textContent = "Hidden";
+          logsList.innerHTML = `<div style="font-size:10.5px;color:var(--slate-500);">Logs hidden after handover.</div>`;
+        } else {
+          const logs = part.logs || [];
+          if (logsBadge) logsBadge.textContent = `${logs.length} Logs`;
+          logsList.innerHTML = logs.length
+            ? logs.slice().reverse().map(l => `
+                <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:7px;padding:5px 7px;font-size:10.5px;">
+                  <strong>${l.timestamp || l.id}</strong>: ${l.summary}
+                </div>
+              `).join("")
+            : `<div style="font-size:10.5px;color:var(--slate-500);">No edit logs yet.</div>`;
+        }
+      }
+
+      if (box) box.classList.remove("hidden");
+    }
+
+    function openSubComponentEditScreen(partCode) {
+      const job = getActiveJob();
+      const part = job.parts.find(p => p.code === partCode);
+      if (!part) return;
+      activeSubPartCode = part.code;
+      subEditRecordedAudioUrl = part.audioUrl || "";
+
+      const titleEl = document.getElementById("subEditScreenTitle");
+      const pillEl = document.getElementById("subEditCodePill");
+      if (titleEl) titleEl.textContent = `Edit ${part.code}`;
+      if (pillEl) pillEl.textContent = part.code;
+
+      const nameInput = document.getElementById("subEditNameInput");
+      const matInput = document.getElementById("subEditMaterialInput");
+      const dimsInput = document.getElementById("subEditDimsInput");
+      const notesInput = document.getElementById("subEditNotesInput");
+      const statusEl = document.getElementById("subVoiceRecordStatus");
+      const playerEl = document.getElementById("subVoicePreviewPlayer");
+
+      if (nameInput) nameInput.value = part.name || "";
+      if (matInput) matInput.value = part.material || "";
+      if (dimsInput) dimsInput.value = part.dimensions || "";
+      if (notesInput) notesInput.value = part.notes || "";
+      if (statusEl) statusEl.textContent = part.audioUrl ? "✓ Voice note attached" : "No voice note recorded";
+      if (playerEl) {
+        if (part.audioUrl && part.audioUrl !== "sample-voice") {
+          playerEl.src = part.audioUrl;
+          playerEl.classList.remove("hidden");
+        } else {
+          playerEl.classList.add("hidden");
+        }
+      }
+
+      openPhoneScreen("subEdit");
+    }
+
+    function renderPartsScreen() {
+      const job = getActiveJob();
+      const container = document.getElementById("phonePartsContent");
+      if (!container) return;
+
+      if (job.handoverClean) {
+        container.innerHTML = `
+          <div class="card" style="padding:11px;font-size:11.5px;">
+            <strong style="color:var(--emerald-dark);">🏁 Handover Completed</strong>
+            <p style="margin-top:4px;color:var(--slate-600);">Temporary sub-part tags have been stripped for clean client handover on <strong>${job.name}</strong>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = job.parts.map(part => `
+        <div class="card" style="padding:10px;display:flex;flex-direction:column;gap:5px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:12px;color:var(--primary-dark);">${part.code} • ${part.name}</strong>
+            <span class="badge badge-approved">${part.stickerCode || "QR"}</span>
+          </div>
+          <div style="font-size:11px;color:var(--slate-600);">${part.material} • ${part.dimensions || "Standard"}</div>
+          <div style="font-size:11px;color:var(--slate-700);">${part.notes || ""}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderClientFeedbackLog() {
+      const job = getActiveJob();
+      const badge = document.getElementById("clientFeedbackCountBadge");
+      const listEl = document.getElementById("clientFeedbackLogList");
+      if (!listEl) return;
+
+      if (job.handoverClean) {
+        if (badge) badge.textContent = "Hidden";
+        listEl.innerHTML = `<div style="font-size:10.5px;color:var(--slate-500);">Logs hidden after handover.</div>`;
+        return;
+      }
+
+      const entries = CLIENT_FEEDBACK_LOGS.filter(f => f.jobId === job.id);
+      if (badge) badge.textContent = `${entries.length} Entries`;
+
+      listEl.innerHTML = entries.length
+        ? entries.slice().reverse().map(f => {
+            let media = "";
+            if (f.imageUrl) {
+              media += `<img src="${f.imageUrl}" alt="Feedback" style="width:100%;max-height:110px;object-fit:cover;border-radius:7px;margin-top:4px;" onerror="this.style.display='none';" />`;
+            }
+            if (f.videoUrl) {
+              media += `<video src="${f.videoUrl}" controls style="width:100%;max-height:110px;border-radius:7px;margin-top:4px;"></video>`;
+            }
+            if (f.audioUrl) {
+              media += `<div style="margin-top:4px;font-size:10.5px;font-weight:700;color:var(--primary-dark);">🎙️ Voice feedback attached</div>`;
+            }
+            return `
+              <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:9px;padding:8px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;gap:6px;">
+                  <strong>${f.target}</strong>
+                  <span style="font-size:9.5px;color:var(--slate-500);">${f.timestamp}</span>
+                </div>
+                <div style="margin-top:3px;color:var(--slate-700);">${f.notes}</div>
+                ${media}
+              </div>
+            `;
+          }).join("")
+        : `<div style="font-size:10.5px;color:var(--slate-500);">No client feedback logged yet.</div>`;
+    }
+
+    function renderCareScreen() {
+      const job = getActiveJob();
+      const careEl = document.getElementById("phoneCareContent");
+      if (!careEl) return;
+      careEl.innerHTML = `
+        <strong style="color:var(--primary-dark);font-size:13px;display:block;margin-bottom:6px;">${job.name} — Care &amp; Maintenance</strong>
+        <p style="color:var(--slate-700);margin-bottom:8px;">${job.careRules || "Wipe with a soft dry or slightly damp microfiber cloth; avoid harsh solvents."}</p>
+        <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:9px;padding:8px;font-size:11px;color:var(--slate-600);">
+          <strong>Finish Spec:</strong> ${job.material}
+        </div>
+      `;
+    }
+
+    function renderSpecApprovalView() {
+      const job = getActiveJob();
+      const alertEl = document.getElementById("milestoneStatusAlert");
+      const queueList = document.getElementById("mobileApprovalQueueList");
+      const queueCard = document.getElementById("mobileApprovalQueueCard");
+
+      if (alertEl) {
+        alertEl.innerHTML = job.handoverClean
+          ? `<strong style="color:var(--emerald-dark);">✓ Handover Completed</strong><div style="margin-top:2px;color:var(--slate-600);">Main item handover is complete for ${job.id}.</div>`
+          : `<strong style="color:var(--amber-dark);">Ready for Handover Sign-Off</strong><div style="margin-top:2px;color:var(--slate-600);">Review pending approvals below, then complete handover.</div>`;
+      }
+
+      if (queueCard) {
+        queueCard.classList.toggle("hidden", !!job.handoverClean);
+      }
+
+      if (queueList && !job.handoverClean) {
+        const items = AUDIT_LOGS.filter(l => l.jobId === job.id);
+        queueList.innerHTML = items.length
+          ? items.map(item => `
+              <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:8px;padding:7px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;">
+                <div style="min-width:0;">
+                  <strong>${item.target}</strong> • ${item.summary}
+                </div>
+                <span class="badge ${item.status === "Approved" ? "badge-approved" : "badge-pending"}">${item.status}</span>
+              </div>
+            `).join("")
+          : `<div style="font-size:10.5px;color:var(--slate-500);">No approval items queued.</div>`;
+      }
+    }
+
+    function renderSiteReportView() {
+      const job = getActiveJob();
+      const site = getSiteById(job.siteId);
+      const siteJobs = JOBS.filter(j => j.siteId === site.id);
+
+      const titleEl = document.getElementById("siteReportTitle");
+      const subEl = document.getElementById("siteReportSubtitle");
+      const badgeEl = document.getElementById("siteReportCountBadge");
+      const statsEl = document.getElementById("siteReportStats");
+      const listEl = document.getElementById("siteReportList");
+
+      if (titleEl) titleEl.textContent = site.name;
+      if (subEl) subEl.textContent = `${site.location} • Client: ${site.client} • Lead: ${site.lead}`;
+      if (badgeEl) badgeEl.textContent = `${siteJobs.length} Items`;
+
+      if (statsEl) {
+        const handedOverCount = siteJobs.filter(j => j.handoverClean).length;
+        statsEl.innerHTML = `
+          <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:8px;padding:7px;font-size:11px;">
+            <span class="mini-label">Total Items</span>
+            <strong>${siteJobs.length}</strong>
+          </div>
+          <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:8px;padding:7px;font-size:11px;">
+            <span class="mini-label">Handed Over</span>
+            <strong>${handedOverCount}</strong>
+          </div>
+        `;
+      }
+
+      if (listEl) {
+        listEl.innerHTML = siteJobs.map(j => `
+          <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:8px;padding:7px 8px;font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div>
+              <strong>${j.id}</strong> • ${j.name}
+              <div style="font-size:10px;color:var(--slate-500);">${j.dimensions}</div>
+            </div>
+            <span class="badge ${j.handoverClean ? "badge-approved" : "badge-pending"}">${j.handoverClean ? "Handed Over" : "In Progress"}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    const ALL_PHONE_SCREENS = [
+      "phoneScreenScanner",
+      "phoneScreenHome",
+      "phoneScreenSpec",
+      "phoneScreenSubEdit",
+      "phoneScreenParts",
+      "phoneScreenSnag",
+      "phoneScreenCare",
+      "phoneScreenItemForm",
+      "phoneScreenSpecApproval",
+      "phoneScreenSiteReport"
+    ];
+
+    function openPhoneScreen(screenKey) {
+      if (!workflowUnlocked && screenKey !== "scanner" && screenKey !== "itemForm") {
+        screenKey = "scanner";
+      }
+
+      if (activePhoneScreen !== screenKey && activePhoneScreen !== "scanner") {
+        previousPhoneScreen = activePhoneScreen;
+      }
+      activePhoneScreen = screenKey;
+
+      const map = {
+        scanner: "phoneScreenScanner",
+        home: "phoneScreenHome",
+        spec: "phoneScreenSpec",
+        subEdit: "phoneScreenSubEdit",
+        parts: "phoneScreenParts",
+        snag: "phoneScreenSnag",
+        care: "phoneScreenCare",
+        itemForm: "phoneScreenItemForm",
+        specApproval: "phoneScreenSpecApproval",
+        siteReport: "phoneScreenSiteReport"
+      };
+
+      const targetId = map[screenKey] || "phoneScreenHome";
+      ALL_PHONE_SCREENS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", id !== targetId);
+      });
+
+      if (screenKey === "snag") {
+        const job = getActiveJob();
+        const selectEl = document.getElementById("phoneSnagPartSelect");
+        if (selectEl) {
+          selectEl.innerHTML = [
+            `<option value="${job.id} — ${job.name}">Main Item (${job.id})</option>`,
+            ...job.parts.map(p => `<option value="${p.code} — ${p.name}">${p.code} — ${p.name}</option>`)
+          ].join("");
+        }
+        renderClientFeedbackLog();
+      }
+    }
+
+    function unlockMainWorkflow() {
+      workflowUnlocked = true;
+      const actionsCluster = document.getElementById("phoneTopActionsCluster");
+      if (actionsCluster) actionsCluster.classList.remove("hidden");
+    }
+
+    function populateSiteSelect(selectedSiteId) {
+      const sel = document.getElementById("itemSiteSelect");
+      if (!sel) return;
+      sel.innerHTML = SITES.map(s => `<option value="${s.id}" ${s.id === selectedSiteId ? "selected" : ""}>${s.name} (${s.location})</option>`).join("");
+    }
+
+    function resetSiteOtpState() {
+      siteGeneratedOtp = null;
+      siteOtpVerified = false;
+      const codeInput = document.getElementById("siteOtpCodeInput");
+      const msgEl = document.getElementById("siteOtpStatusMsg");
+      if (codeInput) codeInput.value = "";
+      if (msgEl) {
+        msgEl.textContent = "Enter mobile number and verify OTP before saving site.";
+        msgEl.style.color = "var(--amber-dark)";
+      }
+    }
+
+    function resetItemOtpState() {
+      itemGeneratedOtp = null;
+      itemOtpVerified = false;
+      const codeInput = document.getElementById("itemOtpCodeInput");
+      const msgEl = document.getElementById("itemOtpStatusMsg");
+      if (codeInput) codeInput.value = "";
+      if (msgEl) {
+        msgEl.textContent = "Enter mobile number and verify OTP before saving.";
+        msgEl.style.color = "var(--amber-dark)";
+      }
+    }
+
+    function openItemModal(jobToEdit, blankStickerCode) {
+      editingJobId = jobToEdit ? jobToEdit.id : null;
+      pendingBlankStickerCode = blankStickerCode || null;
+      itemRecordedAudioUrl = jobToEdit && jobToEdit.audioUrl ? jobToEdit.audioUrl : "";
+
+      const titleEl = document.getElementById("itemModalTitle");
+      const subLabelEl = document.getElementById("itemModalSubLabel");
+      const siteGroup = document.getElementById("itemSiteFieldGroup");
+      const inlineSiteBox = document.getElementById("inlineNewSiteBox");
+      const itemFieldsWrapper = document.getElementById("itemFieldsWrapper");
+
+      if (inlineSiteBox) inlineSiteBox.classList.add("hidden");
+      if (itemFieldsWrapper) itemFieldsWrapper.classList.remove("hidden");
+      resetItemOtpState();
+
+      if (jobToEdit) {
+        if (titleEl) titleEl.textContent = `Edit ${jobToEdit.id}`;
+        if (subLabelEl) subLabelEl.textContent = `Update specification (v${(jobToEdit.versions ? jobToEdit.versions.length : 1) + 1}) with OTP verification`;
+        if (siteGroup) siteGroup.classList.add("hidden");
+
+        document.getElementById("itemCodeInput").value = jobToEdit.id;
+        document.getElementById("itemCodeInput").disabled = true;
+        document.getElementById("itemNameInput").value = jobToEdit.name || "";
+        document.getElementById("itemDimsInput").value = jobToEdit.dimensions || "";
+        document.getElementById("itemMaterialInput").value = jobToEdit.material || "";
+        document.getElementById("itemToleranceInput").value = jobToEdit.tolerance || "";
+        document.getElementById("itemIconInput").value = jobToEdit.icon || "🪵";
+        document.getElementById("itemNotesInput").value = jobToEdit.notes || "";
+        document.getElementById("itemCareInput").value = jobToEdit.careRules || "";
+      } else {
+        if (titleEl) titleEl.textContent = "Create Fabricated Item";
+        if (subLabelEl) {
+          subLabelEl.textContent = blankStickerCode
+            ? `Linking to Pre-Printed QR Sticker: ${blankStickerCode}`
+            : "OTP-Verified Item Registration";
+        }
+        if (siteGroup) siteGroup.classList.remove("hidden");
+        populateSiteSelect(activeSiteId);
+
+        document.getElementById("itemCodeInput").disabled = false;
+        document.getElementById("itemCodeInput").value = "";
+        document.getElementById("itemNameInput").value = "";
+        document.getElementById("itemDimsInput").value = "";
+        document.getElementById("itemMaterialInput").value = "";
+        document.getElementById("itemToleranceInput").value = "±1.0 mm CNC";
+        document.getElementById("itemIconInput").value = "🪵";
+        document.getElementById("itemNotesInput").value = "";
+        document.getElementById("itemCareInput").value = "Wipe with a soft dry or slightly damp microfiber cloth; avoid harsh solvents.";
+      }
+
+      const voiceStatus = document.getElementById("itemVoiceRecordStatus");
+      const voicePlayer = document.getElementById("itemVoicePreviewPlayer");
+      if (voiceStatus) voiceStatus.textContent = itemRecordedAudioUrl ? "✓ Voice note attached" : "No voice note recorded";
+      if (voicePlayer) voicePlayer.classList.add("hidden");
+
+      openPhoneScreen("itemForm");
+    }
+
+    function evaluateScannedSticker(code, targetResultBox) {
+      if (!targetResultBox) return;
+      const cleanCode = String(code || "").trim().toUpperCase();
+      const sticker = STICKERS.find(s => s.code === cleanCode) || { code: cleanCode, jobId: null };
+      targetResultBox.classList.remove("hidden");
+
+      if (sticker.jobId) {
+        const job = JOBS.find(j => j.id === sticker.jobId);
+        if (job) {
+          activeSiteId = job.siteId;
+          activeJobId = job.id;
+          renderAll();
+          targetResultBox.innerHTML = `
+            <strong style="color:var(--emerald-dark); font-size:12px;">✓ Existing Item Linked: ${cleanCode} → ${job.id}</strong>
+            <p style="font-size:11px; margin:4px 0 8px;">Loaded latest approved specification for <strong>${job.name}</strong>.</p>
+            <button type="button" class="btn-primary" data-proceed-item style="width:100%;">Open Item View →</button>
+          `;
+          targetResultBox.querySelector("[data-proceed-item]").addEventListener("click", () => {
+            unlockMainWorkflow();
+            openPhoneScreen("home");
+          });
+          return;
+        }
+      }
+
+      targetResultBox.innerHTML = `
+        <strong style="color:var(--amber-dark); font-size:12px;">🏷️ Blank QR Code Ready to Link (${cleanCode})</strong>
+        <p style="font-size:11px; margin:4px 0 8px;">No item is linked to this sticker yet. Link a fabricated item &amp; site (OTP verified) inside this mobile window.</p>
+        <button type="button" class="btn-primary" data-step2-add-item style="width:100%;">Link New Item &amp; Site (OTP) →</button>
+      `;
+      targetResultBox.querySelector("[data-step2-add-item]").addEventListener("click", () => {
+        openItemModal(null, cleanCode);
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      syncLanguageSelectors();
+      document.querySelectorAll("[data-lang-select]").forEach(sel => {
+        sel.addEventListener("change", () => {
+          currentLang = sel.value || "en";
+          syncLanguageSelectors();
+          renderAll();
+        });
+      });
+
+      const winLabel = document.getElementById("landingWindowLabel");
+
+      document.getElementById("landingScanBtn").addEventListener("click", () => {
+        const selectEl = document.getElementById("landingStickerSelect");
+        const code = selectEl ? selectEl.value : "STK-007";
+        if (winLabel) winLabel.textContent = `Detected: ${code}`;
+        evaluateScannedSticker(code, document.getElementById("landingScanResultBox"));
+      });
+
+      document.getElementById("phoneHomeBtn").addEventListener("click", () => {
+        const resBox = document.getElementById("landingScanResultBox");
+        if (resBox) resBox.classList.add("hidden");
+        openPhoneScreen("scanner");
+      });
+
+      document.getElementById("phoneNewItemBtn").addEventListener("click", () => {
+        openItemModal(null, null);
+      });
+
+      document.getElementById("phoneEditItemBtn").addEventListener("click", () => {
+        openItemModal(getActiveJob(), null);
+      });
+
+      document.querySelectorAll("[data-phone-nav]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-phone-nav");
+          if (key === "spec") {
+            const subDetail = document.getElementById("subComponentChildDetailBox");
+            const subForm = document.getElementById("newSubComponentFormContainer");
+            if (subDetail) subDetail.classList.add("hidden");
+            if (subForm) subForm.classList.add("hidden");
+          }
+          openPhoneScreen(key);
+        });
+      });
+
+      document.querySelectorAll("[data-phone-back]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openPhoneScreen("home");
+        });
+      });
+
+      document.getElementById("openSpecApprovalFromMobileBtn").addEventListener("click", () => {
+        openPhoneScreen("specApproval");
+      });
+
+      document.getElementById("openSiteReportFromMobileBtn").addEventListener("click", () => {
+        openPhoneScreen("siteReport");
+      });
+
+      document.getElementById("closeItemModalBtn").addEventListener("click", () => {
+        openPhoneScreen(workflowUnlocked ? "home" : "scanner");
+      });
+
+      /* INLINE NEW SITE WORKFLOW (STANDALONE FROM ITEM CREATION + OTP) */
+      document.getElementById("toggleInlineNewSiteBtn").addEventListener("click", () => {
+        const box = document.getElementById("inlineNewSiteBox");
+        const wrapper = document.getElementById("itemFieldsWrapper");
+        resetSiteOtpState();
+        if (box) box.classList.remove("hidden");
+        if (wrapper) wrapper.classList.add("hidden");
+      });
+
+      document.getElementById("cancelInlineNewSiteBtn").addEventListener("click", () => {
+        const box = document.getElementById("inlineNewSiteBox");
+        const wrapper = document.getElementById("itemFieldsWrapper");
+        if (box) box.classList.add("hidden");
+        if (wrapper) wrapper.classList.remove("hidden");
+      });
+
+      document.getElementById("captureSiteGeoBtn").addEventListener("click", () => {
+        const geoInput = document.getElementById("newSiteGeoInput");
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            pos => {
+              if (geoInput) geoInput.value = `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+            },
+            () => {
+              if (geoInput) geoInput.value = "9.9312, 76.2673";
+            }
+          );
+        } else if (geoInput) {
+          geoInput.value = "9.9312, 76.2673";
+        }
+      });
+
+      setupVoiceRecorder("siteRecordVoiceBtn", "siteVoiceRecordStatus", "siteVoicePreviewPlayer", url => {
+        siteRecordedAudioUrl = url;
+      });
+
+      document.getElementById("siteSendOtpBtn").addEventListener("click", () => {
+        const phoneVal = (document.getElementById("siteOtpPhoneInput").value || "").trim();
+        const msgEl = document.getElementById("siteOtpStatusMsg");
+        if (!phoneVal) {
+          if (msgEl) {
+            msgEl.textContent = "Please enter a mobile number first.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+        siteGeneratedOtp = String(Math.floor(1000 + Math.random() * 9000));
+        siteOtpVerified = false;
+        if (msgEl) {
+          msgEl.textContent = `OTP sent to ${phoneVal}: ${siteGeneratedOtp}`;
+          msgEl.style.color = "var(--primary-dark)";
+        }
+      });
+
+      document.getElementById("siteVerifyOtpBtn").addEventListener("click", () => {
+        const entered = (document.getElementById("siteOtpCodeInput").value || "").trim();
+        const msgEl = document.getElementById("siteOtpStatusMsg");
+        if (!siteGeneratedOtp) {
+          if (msgEl) {
+            msgEl.textContent = "Click Send OTP first.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+        if (entered === siteGeneratedOtp || entered === "1234") {
+          siteOtpVerified = true;
+          if (msgEl) {
+            msgEl.textContent = "✓ Site OTP verified! You can save the new site.";
+            msgEl.style.color = "var(--emerald-dark)";
+          }
+        } else {
+          siteOtpVerified = false;
+          if (msgEl) {
+            msgEl.textContent = "Invalid OTP code. Try again.";
+            msgEl.style.color = "var(--red)";
+          }
+        }
+      });
+
+      document.getElementById("saveInlineNewSiteBtn").addEventListener("click", async () => {
+        const nameVal = (document.getElementById("newSiteNameInput").value || "").trim();
+        const clientVal = (document.getElementById("newSiteClientInput").value || "").trim();
+        const leadVal = (document.getElementById("newSiteLeadInput").value || "").trim() || "Site Engineer";
+        const locVal = (document.getElementById("newSiteLocationInput").value || "").trim() || "Project Site";
+        const geoVal = (document.getElementById("newSiteGeoInput").value || "").trim();
+        const msgEl = document.getElementById("siteOtpStatusMsg");
+
+        if (!nameVal || !clientVal) {
+          if (msgEl) {
+            msgEl.textContent = "Enter both New Site Name and Client Organization.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+
+        if (!siteOtpVerified) {
+          if (msgEl) {
+            msgEl.textContent = "Please verify Mobile OTP before creating the site.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+
+        const photoFile = document.getElementById("newSitePhotoInput").files[0];
+        const videoFile = document.getElementById("newSiteVideoInput").files[0];
+        const audioFile = document.getElementById("newSiteAudioInput").files[0];
+
+        const photoUrl = photoFile ? await readFileAsDataUrl(photoFile) : "";
+        const videoUrl = videoFile ? await readFileAsDataUrl(videoFile) : "";
+        const audioUrl = audioFile ? await readFileAsDataUrl(audioFile) : siteRecordedAudioUrl;
+
+        const newSiteId = `SITE-0${SITES.length + 1}`;
+        SITES.push({
+          id: newSiteId,
+          name: nameVal,
+          client: clientVal,
+          lead: leadVal,
+          location: locVal,
+          geo: geoVal,
+          photoUrl,
+          videoUrl,
+          audioUrl
+        });
+
+        activeSiteId = newSiteId;
+        populateSiteSelect(newSiteId);
+
+        document.getElementById("newSiteNameInput").value = "";
+        document.getElementById("newSiteClientInput").value = "";
+        document.getElementById("newSiteLeadInput").value = "";
+        document.getElementById("newSiteLocationInput").value = "";
+        document.getElementById("newSiteGeoInput").value = "";
+        siteRecordedAudioUrl = "";
+        resetSiteOtpState();
+
+        const box = document.getElementById("inlineNewSiteBox");
+        const wrapper = document.getElementById("itemFieldsWrapper");
+        if (box) box.classList.add("hidden");
+        if (wrapper) wrapper.classList.remove("hidden");
+
+        renderAll();
+      });
+
+      /* ITEM OTP & FORM SUBMISSION */
+      setupVoiceRecorder("itemRecordVoiceBtn", "itemVoiceRecordStatus", "itemVoicePreviewPlayer", url => {
+        itemRecordedAudioUrl = url;
+      });
+
+      document.getElementById("itemAudioFileInput").addEventListener("change", async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const dataUrl = await readFileAsDataUrl(file);
+        itemRecordedAudioUrl = dataUrl;
+        const player = document.getElementById("itemVoicePreviewPlayer");
+        const status = document.getElementById("itemVoiceRecordStatus");
+        if (player) {
+          player.src = dataUrl;
+          player.classList.remove("hidden");
+        }
+        if (status) status.textContent = `✓ Attached: ${file.name}`;
+      });
+
+      document.getElementById("itemSendOtpBtn").addEventListener("click", () => {
+        const phoneVal = (document.getElementById("itemOtpPhoneInput").value || "").trim();
+        const msgEl = document.getElementById("itemOtpStatusMsg");
+        if (!phoneVal) {
+          if (msgEl) {
+            msgEl.textContent = "Please enter a mobile number first.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+        itemGeneratedOtp = String(Math.floor(1000 + Math.random() * 9000));
+        itemOtpVerified = false;
+        if (msgEl) {
+          msgEl.textContent = `OTP sent to ${phoneVal}: ${itemGeneratedOtp}`;
+          msgEl.style.color = "var(--primary-dark)";
+        }
+      });
+
+      document.getElementById("itemVerifyOtpBtn").addEventListener("click", () => {
+        const entered = (document.getElementById("itemOtpCodeInput").value || "").trim();
+        const msgEl = document.getElementById("itemOtpStatusMsg");
+        if (!itemGeneratedOtp) {
+          if (msgEl) {
+            msgEl.textContent = "Click Send OTP first.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+        if (entered === itemGeneratedOtp || entered === "1234") {
+          itemOtpVerified = true;
+          if (msgEl) {
+            msgEl.textContent = "✓ OTP verified! Ready to save item.";
+            msgEl.style.color = "var(--emerald-dark)";
+          }
+        } else {
+          itemOtpVerified = false;
+          if (msgEl) {
+            msgEl.textContent = "Invalid OTP code. Try again.";
+            msgEl.style.color = "var(--red)";
+          }
+        }
+      });
+
+      document.getElementById("itemModalForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const msgEl = document.getElementById("itemOtpStatusMsg");
+
+        if (!itemOtpVerified) {
+          if (msgEl) {
+            msgEl.textContent = "Please verify Mobile OTP before saving the item.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+
+        const codeVal = (document.getElementById("itemCodeInput").value || "").trim().toUpperCase();
+        const nameVal = (document.getElementById("itemNameInput").value || "").trim() || "Custom Teak Millwork";
+        const dimsVal = (document.getElementById("itemDimsInput").value || "").trim() || "2400 × 900 × 900 mm";
+        const matVal = (document.getElementById("itemMaterialInput").value || "").trim() || "Burma Teak Veneer";
+        const tolVal = (document.getElementById("itemToleranceInput").value || "").trim() || "±1.0 mm CNC";
+        const iconVal = document.getElementById("itemIconInput").value || "🪵";
+        const notesVal = (document.getElementById("itemNotesInput").value || "").trim();
+        const careVal = (document.getElementById("itemCareInput").value || "").trim();
+        const selectedSiteId = document.getElementById("itemSiteSelect").value || activeSiteId;
+
+        const photoFile = document.getElementById("itemPhotoInput").files[0];
+        const videoFile = document.getElementById("itemVideoInput").files[0];
+
+        if (editingJobId) {
+          const existing = JOBS.find(j => j.id === editingJobId);
+          if (existing) {
+            existing.name = nameVal;
+            existing.dimensions = dimsVal;
+            existing.material = matVal;
+            existing.tolerance = tolVal;
+            existing.icon = iconVal;
+            existing.notes = notesVal;
+            existing.careRules = careVal;
+            if (photoFile) existing.imageUrl = await readFileAsDataUrl(photoFile);
+            if (videoFile) existing.videoUrl = await readFileAsDataUrl(videoFile);
+            if (itemRecordedAudioUrl) existing.audioUrl = itemRecordedAudioUrl;
+
+            const nextVer = (existing.versions ? existing.versions.length : 1) + 1;
+            existing.versions = existing.versions || [];
+            existing.versions.push({
+              version: nextVer,
+              timestamp: "OTP Revised",
+              name: existing.name,
+              dimensions: existing.dimensions,
+              material: existing.material,
+              tolerance: existing.tolerance,
+              notes: existing.notes,
+              careRules: existing.careRules,
+              imageUrl: existing.imageUrl,
+              videoUrl: existing.videoUrl,
+              audioUrl: existing.audioUrl
+            });
+
+            AUDIT_LOGS.push({
+              id: `LOG-${Math.floor(100 + Math.random() * 900)}`,
+              jobId: existing.id,
+              category: "Specification",
+              target: existing.id,
+              summary: `Updated spec to v${nextVer} (${nameVal})`,
+              status: "Approved"
+            });
+
+            activeJobId = existing.id;
+            activeSiteId = existing.siteId;
+          }
+        } else {
+          const finalId = codeVal || `FAB-${Math.floor(300 + Math.random() * 699)}`;
+          const stickerToBind = pendingBlankStickerCode || `STK-${Math.floor(500 + Math.random() * 499)}`;
+          const imageUrl = photoFile ? await readFileAsDataUrl(photoFile) : "";
+          const videoUrl = videoFile ? await readFileAsDataUrl(videoFile) : "";
+
+          const newJob = {
+            id: finalId,
+            siteId: selectedSiteId,
+            stickerCode: stickerToBind,
+            icon: iconVal,
+            name: nameVal,
+            dimensions: dimsVal,
+            material: matVal,
+            tolerance: tolVal,
+            notes: notesVal,
+            careRules: careVal,
+            imageUrl,
+            videoUrl,
+            audioUrl: itemRecordedAudioUrl,
+            handoverClean: false,
+            versions: [
+              {
+                version: 1,
+                timestamp: "Initial OTP Created",
+                name: nameVal,
+                dimensions: dimsVal,
+                material: matVal,
+                tolerance: tolVal,
+                notes: notesVal,
+                careRules: careVal,
+                imageUrl,
+                videoUrl,
+                audioUrl: itemRecordedAudioUrl
+              }
+            ],
+            parts: []
+          };
+
+          JOBS.push(newJob);
+
+          const existingSticker = STICKERS.find(s => s.code === stickerToBind);
+          if (existingSticker) {
+            existingSticker.jobId = finalId;
+          } else {
+            STICKERS.push({ code: stickerToBind, jobId: finalId });
+          }
+
+          AUDIT_LOGS.push({
+            id: `LOG-${Math.floor(100 + Math.random() * 900)}`,
+            jobId: finalId,
+            category: "Registration",
+            target: finalId,
+            summary: `Created item ${finalId} & linked sticker ${stickerToBind}`,
+            status: "Approved"
+          });
+
+          activeJobId = finalId;
+          activeSiteId = selectedSiteId;
+          pendingBlankStickerCode = null;
+        }
+
+        unlockMainWorkflow();
+        renderAll();
+        openPhoneScreen("home");
+      });
+
+      /* SUB-COMPONENT CREATION (+ NEW) WITH IMAGE, VIDEO & VOICE */
+      document.getElementById("showNewSubFormBtn").addEventListener("click", () => {
+        subNewRecordedAudioUrl = "";
+        const statusEl = document.getElementById("subNewVoiceRecordStatus");
+        const playerEl = document.getElementById("subNewVoicePreviewPlayer");
+        if (statusEl) statusEl.textContent = "No voice note recorded";
+        if (playerEl) playerEl.classList.add("hidden");
+        document.getElementById("newSubComponentFormContainer").classList.remove("hidden");
+      });
+
+      document.getElementById("cancelNewSubFormBtn").addEventListener("click", () => {
+        document.getElementById("newSubComponentFormContainer").classList.add("hidden");
+      });
+
+      setupVoiceRecorder("subNewRecordVoiceBtn", "subNewVoiceRecordStatus", "subNewVoicePreviewPlayer", url => {
+        subNewRecordedAudioUrl = url;
+      });
+
+      document.getElementById("subNewAudioInput").addEventListener("change", async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const dataUrl = await readFileAsDataUrl(file);
+        subNewRecordedAudioUrl = dataUrl;
+        const player = document.getElementById("subNewVoicePreviewPlayer");
+        const status = document.getElementById("subNewVoiceRecordStatus");
+        if (player) {
+          player.src = dataUrl;
+          player.classList.remove("hidden");
+        }
+        if (status) status.textContent = `✓ Attached: ${file.name}`;
+      });
+
+      document.getElementById("specSubComponentForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const job = getActiveJob();
+        const codeVal = (document.getElementById("subCodeInput").value || "").trim().toUpperCase();
+        const nameVal = (document.getElementById("subNameInput").value || "").trim();
+        const matVal = (document.getElementById("subMaterialInput").value || "").trim() || "Teak & Hardware";
+        if (!codeVal || !nameVal) return;
+
+        const photoFile = document.getElementById("subNewPhotoInput").files[0];
+        const videoFile = document.getElementById("subNewVideoInput").files[0];
+        const imageUrl = photoFile ? await readFileAsDataUrl(photoFile) : "";
+        const videoUrl = videoFile ? await readFileAsDataUrl(videoFile) : "";
+
+        const newPart = {
+          code: codeVal,
+          name: nameVal,
+          material: matVal,
+          dimensions: "Standard Fit",
+          notes: "Added via specification sub-component builder.",
+          stickerCode: `${job.stickerCode}-${codeVal}`,
+          imageUrl,
+          videoUrl,
+          audioUrl: subNewRecordedAudioUrl,
+          logs: [
+            {
+              id: `SUB-${Math.floor(100 + Math.random() * 900)}`,
+              timestamp: "Just now",
+              summary: `Created sub-component ${codeVal} (${nameVal})`
+            }
+          ]
+        };
+
+        job.parts.push(newPart);
+        AUDIT_LOGS.push({
+          id: `LOG-${Math.floor(100 + Math.random() * 900)}`,
+          jobId: job.id,
+          category: "Sub-Component",
+          target: codeVal,
+          summary: `Added sub-component ${nameVal}`,
+          status: "Pending"
+        });
+
+        document.getElementById("specSubComponentForm").reset();
+        subNewRecordedAudioUrl = "";
+        document.getElementById("newSubComponentFormContainer").classList.add("hidden");
+        renderAll();
+      });
+
+      /* SUB-COMPONENT CHILD DETAIL & EDIT SCREEN */
+      document.getElementById("closeSubChildDetailBtn").addEventListener("click", () => {
+        document.getElementById("subComponentChildDetailBox").classList.add("hidden");
+      });
+
+      document.getElementById("openSubChildEditScreenBtn").addEventListener("click", () => {
+        if (activeSubPartCode) openSubComponentEditScreen(activeSubPartCode);
+      });
+
+      document.getElementById("backFromSubEditBtn").addEventListener("click", () => {
+        openPhoneScreen("spec");
+        if (activeSubPartCode) openSubComponentChildDetail(activeSubPartCode);
+      });
+
+      setupVoiceRecorder("subRecordVoiceBtn", "subVoiceRecordStatus", "subVoicePreviewPlayer", url => {
+        subEditRecordedAudioUrl = url;
+      });
+
+      document.getElementById("subEditAudioInput").addEventListener("change", async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const dataUrl = await readFileAsDataUrl(file);
+        subEditRecordedAudioUrl = dataUrl;
+        const player = document.getElementById("subVoicePreviewPlayer");
+        const status = document.getElementById("subVoiceRecordStatus");
+        if (player) {
+          player.src = dataUrl;
+          player.classList.remove("hidden");
+        }
+        if (status) status.textContent = `✓ Attached: ${file.name}`;
+      });
+
+      document.getElementById("subChildEditForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const job = getActiveJob();
+        const part = job.parts.find(p => p.code === activeSubPartCode);
+        if (!part) return;
+
+        const nameVal = (document.getElementById("subEditNameInput").value || "").trim() || part.name;
+        const matVal = (document.getElementById("subEditMaterialInput").value || "").trim() || part.material;
+        const dimsVal = (document.getElementById("subEditDimsInput").value || "").trim() || part.dimensions;
+        const notesVal = (document.getElementById("subEditNotesInput").value || "").trim();
+
+        const photoFile = document.getElementById("subEditPhotoInput").files[0];
+        const videoFile = document.getElementById("subEditVideoInput").files[0];
+
+        part.name = nameVal;
+        part.material = matVal;
+        part.dimensions = dimsVal;
+        part.notes = notesVal;
+        if (photoFile) part.imageUrl = await readFileAsDataUrl(photoFile);
+        if (videoFile) part.videoUrl = await readFileAsDataUrl(videoFile);
+        if (subEditRecordedAudioUrl) part.audioUrl = subEditRecordedAudioUrl;
+
+        part.logs = part.logs || [];
+        part.logs.push({
+          id: `SUB-${Math.floor(100 + Math.random() * 900)}`,
+          timestamp: "Updated now",
+          summary: `Edited ${part.code} (${nameVal}) — ${notesVal || "updated specs/media"}`
+        });
+
+        AUDIT_LOGS.push({
+          id: `LOG-${Math.floor(100 + Math.random() * 900)}`,
+          jobId: job.id,
+          category: "Sub-Component",
+          target: part.code,
+          summary: `Updated ${part.code} (${nameVal})`,
+          status: "Pending"
+        });
+
+        renderAll();
+        openPhoneScreen("spec");
+        openSubComponentChildDetail(part.code);
+      });
+
+      /* CLIENT FEEDBACK FORM (IMAGE, VIDEO, VOICE & NOTES + SEPARATE LOG) */
+      setupVoiceRecorder("feedbackRecordVoiceBtn", "feedbackVoiceRecordStatus", "feedbackVoicePreviewPlayer", url => {
+        feedbackRecordedAudioUrl = url;
+      });
+
+      document.getElementById("feedbackAudioInput").addEventListener("change", async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const dataUrl = await readFileAsDataUrl(file);
+        feedbackRecordedAudioUrl = dataUrl;
+        const player = document.getElementById("feedbackVoicePreviewPlayer");
+        const status = document.getElementById("feedbackVoiceRecordStatus");
+        if (player) {
+          player.src = dataUrl;
+          player.classList.remove("hidden");
+        }
+        if (status) status.textContent = `✓ Attached: ${file.name}`;
+      });
+
+      document.getElementById("phoneSnagForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const job = getActiveJob();
+        const targetVal = document.getElementById("phoneSnagPartSelect").value || job.name;
+        const notesVal = (document.getElementById("phoneSnagNotes").value || "").trim();
+        if (!notesVal) return;
+
+        const photoFile = document.getElementById("feedbackPhotoInput").files[0];
+        const videoFile = document.getElementById("feedbackVideoInput").files[0];
+        const imageUrl = photoFile ? await readFileAsDataUrl(photoFile) : "";
+        const videoUrl = videoFile ? await readFileAsDataUrl(videoFile) : "";
+
+        CLIENT_FEEDBACK_LOGS.push({
+          id: `FB-${Math.floor(100 + Math.random() * 900)}`,
+          jobId: job.id,
+          target: targetVal,
+          timestamp: "Logged now",
+          notes: notesVal,
+          imageUrl,
+          videoUrl,
+          audioUrl: feedbackRecordedAudioUrl
+        });
+
+        document.getElementById("phoneSnagForm").reset();
+        feedbackRecordedAudioUrl = "";
+        const statusEl = document.getElementById("feedbackVoiceRecordStatus");
+        const playerEl = document.getElementById("feedbackVoicePreviewPlayer");
+        if (statusEl) statusEl.textContent = "No voice note recorded";
+        if (playerEl) playerEl.classList.add("hidden");
+
+        renderClientFeedbackLog();
+      });
+
+      /* COMPLETE HANDOVER MILESTONE */
+      document.getElementById("completeMilestoneBtn").addEventListener("click", () => {
+        const job = getActiveJob();
+        job.handoverClean = true;
+        renderAll();
+      });
+
+      renderAll();
+      openPhoneScreen("scanner");
+    });
+  </script>
+</body>
+</html>

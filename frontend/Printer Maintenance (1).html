@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PureTrace Print — Printer Maintenance & QR Lifecycle Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #7c471b;
+      --primary-dark: #572f0f;
+      --primary-deeper: #361b07;
+      --primary-light: #fbf2e8;
+      --primary-border: #e5c39b;
+      --emerald: #8f5624;
+      --emerald-dark: #633914;
+      --emerald-light: #f9efe2;
+      --emerald-border: #dfbc91;
+      --amber-light: #fdf5e6;
+      --amber-border: #ecc88e;
+      --amber-dark: #7a4411;
+      --terracotta: #b85627;
+      --terracotta-light: #fceee6;
+      --red: #b83227;
+      --linen-50: #fdf9f4;
+      --linen-100: #f6ede0;
+      --linen-200: #e7d7c1;
+      --slate-300: #d1bc9f;
+      --slate-400: #937b5f;
+      --slate-500: #6e5942;
+      --slate-600: #54422f;
+      --slate-700: #3d2f21;
+      --slate-800: #291f15;
+      --slate-900: #1a120b;
+      --white: #ffffff;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--linen-100);
+      color: var(--slate-800);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Merriweather', Georgia, serif;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* MAIN SHELL */
+    .page-shell {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100%;
+    }
+
+    /* 1-COLUMN CENTERED MOBILE WORKSPACE */
+    .workspace-grid {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      max-width: 392px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--linen-200);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 2px 6px rgba(26, 18, 11, 0.05);
+      min-width: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mini-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--slate-500);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* SMARTPHONE SIMULATOR FRAME */
+    .phone-frame {
+      width: 100%;
+      max-width: 382px;
+      margin: 0 auto;
+      background: var(--slate-900);
+      border-radius: 30px;
+      padding: 8px;
+      box-shadow: 0 14px 32px rgba(26, 18, 11, 0.22);
+      border: 2px solid #3a2b1d;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-notch {
+      width: 80px;
+      height: 6px;
+      background: #291f15;
+      border-radius: 0 0 8px 8px;
+      margin: 0 auto 5px;
+      flex-shrink: 0;
+    }
+
+    .phone-screen {
+      background: var(--linen-50);
+      border-radius: 22px;
+      overflow: hidden;
+      height: 650px;
+      max-height: calc(100vh - 28px);
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .phone-topbar {
+      background: linear-gradient(135deg, var(--primary-deeper), var(--primary));
+      color: var(--white);
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      min-width: 0;
+    }
+
+    .phone-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .phone-pill-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.15;
+      min-height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .phone-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .phone-pill-btn.demo-active {
+      background: #fde6c4;
+      color: var(--primary-deeper);
+      border-color: #ffffff;
+    }
+
+    .demo-status-strip {
+      background: var(--primary-light);
+      border-bottom: 1px solid var(--primary-border);
+      padding: 5px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--primary-dark);
+      flex-shrink: 0;
+      min-width: 0;
+    }
+
+    .demo-progress-track {
+      height: 3px;
+      background: var(--linen-200);
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .demo-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--terracotta));
+      transition: width 0.35s ease;
+    }
+
+    .screen-lang-select {
+      width: auto !important;
+      max-width: 126px !important;
+      padding: 3px 6px !important;
+      font-size: 10px !important;
+      font-weight: 700 !important;
+      border-radius: 8px !important;
+      background: var(--white) !important;
+      color: var(--primary-dark) !important;
+      border: 1px solid var(--primary-border) !important;
+      flex-shrink: 0;
+    }
+
+    .phone-scroll-body {
+      padding: 10px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+      min-height: 0;
+    }
+
+    .phone-scroll-body > div:not(.hidden) {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .phone-screen-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--linen-200);
+      min-width: 0;
+      width: 100%;
+    }
+
+    .phone-screen-header strong {
+      font-size: 12px;
+      color: var(--primary-dark);
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .phone-scroll-body::-webkit-scrollbar {
+      width: 4px;
+    }
+    .phone-scroll-body::-webkit-scrollbar-thumb {
+      background: var(--slate-300);
+      border-radius: 999px;
+    }
+
+    @media (max-width: 440px) {
+      .page-shell {
+        padding: 4px;
+        min-height: 100%;
+        justify-content: flex-start;
+      }
+      .phone-frame {
+        max-width: 100%;
+        border-radius: 20px;
+        padding: 5px;
+        border-width: 2px;
+      }
+      .phone-notch {
+        display: none;
+      }
+      .phone-screen {
+        border-radius: 16px;
+        height: calc(100vh - 10px);
+        max-height: none;
+        min-height: 0;
+      }
+    }
+
+    .home-hero-banner {
+      background: linear-gradient(135deg, var(--primary-deeper) 0%, var(--primary) 65%, var(--emerald) 100%);
+      color: var(--white);
+      border-radius: 14px;
+      padding: 12px;
+      width: 100%;
+    }
+
+    .home-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      width: 100%;
+    }
+
+    .home-option-card {
+      background: var(--white);
+      border: 1.5px solid var(--linen-200);
+      border-radius: 13px;
+      padding: 11px 9px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .home-option-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(124, 71, 27, 0.08);
+    }
+
+    .home-opt-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      background: var(--primary-light);
+      flex-shrink: 0;
+    }
+
+    .home-option-card h4 {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--slate-900);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .home-option-card p {
+      font-size: 10px;
+      color: var(--slate-500);
+      line-height: 1.3;
+    }
+
+    /* FORMS, INPUTS & BUTTONS (SINGLE-COLUMN MOBILE FIT) */
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="number"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid var(--slate-300);
+      border-radius: 9px;
+      font-size: 12px;
+      font-family: inherit;
+      color: var(--slate-800);
+      background: var(--white);
+      display: block;
+    }
+
+    input[type="file"] {
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 64px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(124, 71, 27, 0.14);
+    }
+
+    .otp-inline-row {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .otp-inline-row input,
+    .otp-inline-row select,
+    .otp-inline-row button {
+      width: 100%;
+    }
+
+    .btn-primary, .btn-emerald, .btn-outline, .btn-amber {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      min-height: 32px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--white);
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: var(--white);
+    }
+    .btn-emerald:hover { background: var(--emerald-dark); }
+
+    .btn-amber {
+      background: var(--amber-light);
+      color: var(--amber-dark);
+      border-color: var(--amber-border);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--slate-700);
+      border-color: var(--slate-300);
+    }
+    .btn-outline:hover { background: var(--linen-100); }
+
+    /* STATUS PILLS */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-approved {
+      background: var(--emerald-light);
+      color: var(--emerald-dark);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .badge-pending {
+      background: var(--amber-light);
+      color: var(--amber-dark);
+      border: 1px solid var(--amber-border);
+    }
+
+    .qr-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--white);
+      padding: 7px;
+      border-radius: 10px;
+      border: 1px solid var(--linen-200);
+    }
+
+    .barcode-bars {
+      height: 22px;
+      width: 100%;
+      max-width: 150px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--slate-900) 0px, var(--slate-900) 2px,
+        transparent 2px, transparent 4px,
+        var(--slate-900) 4px, var(--slate-900) 7px,
+        transparent 7px, transparent 9px,
+        var(--slate-900) 9px, var(--slate-900) 10px,
+        transparent 10px, transparent 13px
+      );
+      margin: 4px auto 2px;
+    }
+
+    /* QR SCANNER VIEWFINDER WINDOW */
+    .qr-scanner-window {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      background: radial-gradient(circle at center, var(--primary) 0%, var(--primary-deeper) 100%);
+      border-radius: 13px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--primary-border);
+    }
+
+    .qr-reticle {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 13px;
+      box-shadow: 0 0 0 999px rgba(54, 27, 7, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .qr-reticle::before, .qr-reticle::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 13px;
+      pointer-events: none;
+    }
+
+    .qr-reticle::before {
+      border-top: 4px solid #fde6c4;
+      border-left: 4px solid #fde6c4;
+      width: 28px;
+      height: 28px;
+    }
+
+    .qr-reticle::after {
+      top: auto;
+      left: auto;
+      border-bottom: 4px solid #fde6c4;
+      border-right: 4px solid #fde6c4;
+      width: 28px;
+      height: 28px;
+    }
+
+    .qr-scan-laser {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent, #fde6c4, #ffffff, #fde6c4, transparent);
+      box-shadow: 0 0 10px #fde6c4;
+      animation: qrLaserSweep 2.2s ease-in-out infinite;
+    }
+
+    @keyframes qrLaserSweep {
+      0%, 100% { top: 10px; }
+      50% { top: calc(100% - 12px); }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="page-shell">
+
+    <!-- SINGLE MOBILE WINDOW CONTAINING ALL SCREENS & FORMS -->
+    <section id="viewWorkspace" class="workspace-grid">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-topbar">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:12.5px; font-weight:800; letter-spacing:0.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">PureTrace Print</div>
+              <div id="phoneTopStickerBadge" style="font-size:9.5px; color:#f3d8b5; font-family:monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">READY TO SCAN PRINTER QR STICKER</div>
+            </div>
+            <div id="phoneTopActionsCluster" class="phone-topbar-actions">
+              <button type="button" id="demoToggleBtn" class="phone-pill-btn demo-active" title="Toggle Auto Demo">⏸ Pause</button>
+              <button type="button" id="demoResetBtn" class="phone-pill-btn" title="Reset Demo">↺</button>
+              <button type="button" id="phoneNewItemBtn" class="phone-pill-btn hidden">+ Printer</button>
+              <button type="button" id="phoneHomeBtn" class="phone-pill-btn hidden">⊞ Home</button>
+            </div>
+          </div>
+          <div id="demoStatusStrip" class="demo-status-strip">
+            <span id="demoStepText" style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Auto Demo: Starting printer scan...</span>
+            <span id="demoStepCounter" style="font-family:monospace; font-weight:800; flex-shrink:0;">1/8</span>
+          </div>
+          <div class="demo-progress-track">
+            <div id="demoProgressFill" class="demo-progress-fill"></div>
+          </div>
+
+          <div class="phone-scroll-body">
+
+            <!-- SCREEN 0: PRINTER QR STICKER SCANNER -->
+            <div id="phoneScreenScanner" style="display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <span class="mini-label" data-i18n="step1Scan" style="margin:0;">Step 1 • Printer QR Sticker Scan</span>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+
+              <div>
+                <h3 data-i18n="scanTitle" style="font-size:15px; color:var(--primary-dark); margin-bottom:3px; line-height:1.25;">Scan QR code on Printer</h3>
+              </div>
+
+              <div class="qr-scanner-window" id="landingQrWindow">
+                <div class="qr-reticle">
+                  <div class="qr-scan-laser"></div>
+                  <div style="text-align:center; color:#fdf9f4; font-size:10.5px; font-weight:700; padding:6px;">
+                    <div style="font-size:22px; margin-bottom:3px;">🖨️</div>
+                    <span id="landingWindowLabel">Ready to Scan Printer QR</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="background:var(--white); border:1px solid var(--linen-200); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+                <div>
+                  <label class="mini-label" data-i18n="selectStickerLabel">Select Printer QR Sticker Option</label>
+                  <select id="landingStickerSelect">
+                    <optgroup label="Existing Printer Linked to QR Code">
+                      <option value="STK-001">STK-001 → PRT-101 (ProJet X650 Enterprise Printer)</option>
+                      <option value="STK-002">STK-002 → PRT-102 (VersaPrint A3 Duplex Laser)</option>
+                      <option value="STK-003">STK-003 → PRT-201 (ColorMax Production Press)</option>
+                    </optgroup>
+                    <optgroup label="Blank QR Code Ready to Link to Printer">
+                      <option value="STK-007" selected>STK-007 (Blank QR Sticker — Ready to Link Printer)</option>
+                      <option value="STK-008">STK-008 (Blank QR Sticker — Ready to Link Printer)</option>
+                      <option value="STK-009">STK-009 (Blank QR Sticker — Ready to Link Printer)</option>
+                      <option value="STK-010">STK-010 (Blank QR Sticker — Ready to Link Printer)</option>
+                    </optgroup>
+                  </select>
+                </div>
+                <button type="button" class="btn-primary" id="landingScanBtn" data-i18n="scanBtn" style="width:100%; padding:9px;">📷 Scan Selected Printer QR Sticker</button>
+              </div>
+
+              <div id="landingScanResultBox" class="hidden" style="border-radius:12px; padding:11px; border:1px solid var(--primary-border); background:var(--primary-light);"></div>
+            </div>
+
+            <!-- SCREEN 1: PHONE HOME -->
+            <div id="phoneScreenHome" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <span class="mini-label" data-i18n="homeLabel" style="margin:0;">Printer Lifecycle Home</span>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+
+              <div class="home-hero-banner">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <span id="phoneStatusChip" style="font-size:10px; font-weight:800; background:rgba(255,255,255,0.18); padding:2px 8px; border-radius:999px;">✓ Active Service Spec</span>
+                  <span id="phoneItemCodeChip" style="font-size:10px; font-family:monospace; color:#fde8c8;">PRT-101 • v1</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <div id="phoneHeroThumb" style="width:48px; height:48px; border-radius:11px; background:rgba(255,255,255,0.14); display:flex; align-items:center; justify-content:center; font-size:22px; overflow:hidden; flex-shrink:0;">🖨️</div>
+                  <div style="min-width:0; flex:1;">
+                    <h3 id="phoneItemTitle" style="font-size:14px; line-height:1.25; word-break:break-word;">ProJet X650 Enterprise Printer</h3>
+                    <div id="phoneItemDims" style="font-size:10.5px; color:#fde8c8; margin-top:2px;">1180 × 760 × 1040 mm • 1200 × 2400 DPI</div>
+                    <div id="phoneSiteLockLabel" style="font-size:10px; color:#f3d8b5; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🏢 Client: Meridian Commercial Spaces — BKC, Mumbai</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4-CARD HOME GRID -->
+              <div class="home-grid-4">
+                <button type="button" class="home-option-card" data-phone-nav="spec">
+                  <div class="home-opt-icon">📋</div>
+                  <h4 data-i18n="cardSpec">Specification</h4>
+                  <p data-i18n="cardSpecSub">Specs, ink/media &amp; service notes</p>
+                </button>
+
+                <button type="button" class="home-option-card" data-phone-nav="parts">
+                  <div class="home-opt-icon" style="background:var(--emerald-light);">🛠️</div>
+                  <h4 id="phoneCardPartsTitle" data-i18n="partsTitle">Maintenance Booking</h4>
+                  <p id="phoneCardPartsSub" data-i18n="cardPartsSub">Book service with media &amp; voice</p>
+                </button>
+
+                <button type="button" class="home-option-card" data-phone-nav="snag">
+                  <div class="home-opt-icon" style="background:var(--amber-light);">💬</div>
+                  <h4 id="phoneCardSnagTitle">Client Feedback</h4>
+                  <p id="phoneCardSnagSub">Log client feedback, media &amp; notes</p>
+                </button>
+
+                <button type="button" class="home-option-card" data-phone-nav="care">
+                  <div class="home-opt-icon" style="background:var(--terracotta-light);">🛡️</div>
+                  <h4 data-i18n="cardCare">Client Care Rules</h4>
+                  <p data-i18n="cardCareSub">Maintenance intervals &amp; warranty rules</p>
+                </button>
+              </div>
+
+              <!-- ACTIVE SCANNED PRINTER OVERVIEW -->
+              <div class="card" style="padding:10px; font-size:11.5px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <span class="mini-label" data-i18n="overviewLabel" style="margin:0;">Active Scanned Printer Overview</span>
+                  <div style="display:flex; gap:4px; flex-shrink:0;">
+                    <button type="button" class="btn-outline" id="openSpecApprovalFromMobileBtn" data-i18n="approvalsBtnShort" style="padding:3px 7px; font-size:10px; min-height:24px;">✅ Approvals</button>
+                    <button type="button" class="btn-outline" id="openSiteReportFromMobileBtn" data-i18n="reportBtnShort" style="padding:3px 7px; font-size:10px; min-height:24px;">📊 Client Report</button>
+                  </div>
+                </div>
+                <div id="mobileItemOverviewBox" style="background:var(--linen-50); border:1px solid var(--linen-200); border-radius:9px; padding:8px; display:flex; flex-direction:column; gap:4px;"></div>
+              </div>
+
+              <!-- MAINTENANCE & CHANGE HISTORY -->
+              <div class="card" style="padding:10px; font-size:11px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <span class="mini-label" data-i18n="historyLabel" style="margin:0;">Maintenance &amp; Change History</span>
+                  <span id="mobilePendingCountBadge" class="badge badge-approved" style="font-size:9.5px; padding:2px 6px;">0 Pending</span>
+                </div>
+                <div id="mobileAuditLogList" style="display:flex; flex-direction:column; gap:6px;"></div>
+              </div>
+
+              <!-- PRINTER QR & BARCODE CARD -->
+              <div class="card" style="padding:10px; text-align:center;">
+                <span class="mini-label" data-i18n="boundQrLabel">Bound Printer QR Sticker &amp; Linear Barcode</span>
+                <div id="phoneItemQrBox" class="qr-box" style="margin:4px auto;"></div>
+                <div class="barcode-bars"></div>
+                <div id="phoneItemBarcodeText" style="font-size:10.5px; font-family:monospace; font-weight:700; color:var(--slate-700);"></div>
+              </div>
+
+              <!-- EDIT PRINTER BUTTON AT END OF SCREEN -->
+              <button type="button" class="btn-primary" id="phoneEditItemBtn" data-i18n="editItemBtn" style="width:100%; padding:10px;">✏️ Edit Printer Details</button>
+            </div>
+
+            <!-- SCREEN 2: PRINTER SPECIFICATION -->
+            <div id="phoneScreenSpec" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="phone-screen-header">
+                <button type="button" class="btn-outline" data-phone-back data-i18n="backBtn" style="padding:4px 8px; font-size:10.5px; min-height:26px; flex-shrink:0;">← Back</button>
+                <strong data-i18n="specTitle">Printer Spec</strong>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+
+              <div id="phoneSpecContent" class="card" style="padding:11px; font-size:12px;"></div>
+            </div>
+
+            <!-- SCREEN 3: MAINTENANCE BOOKING -->
+            <div id="phoneScreenParts" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="phone-screen-header">
+                <button type="button" class="btn-outline" data-phone-back data-i18n="backBtn" style="padding:4px 8px; font-size:10.5px; min-height:26px; flex-shrink:0;">← Back</button>
+                <strong data-i18n="partsTitle">Maintenance Booking</strong>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+              <form id="maintenanceBookingForm" class="card" style="padding:11px; display:flex; flex-direction:column; gap:8px;">
+                <div>
+                  <label class="mini-label">Service Type *</label>
+                  <select id="bookingServiceTypeInput">
+                    <option value="Preventive Maintenance">Preventive Maintenance</option>
+                    <option value="Fuser & Roller Replacement">Fuser &amp; Roller Replacement</option>
+                    <option value="Printhead / Drum Calibration">Printhead / Drum Calibration</option>
+                    <option value="Urgent Breakdown Repair">Urgent Breakdown Repair</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="mini-label">Preferred Date &amp; Time (Optional)</label>
+                  <input type="datetime-local" id="bookingPreferredDateInput" />
+                </div>
+                <div>
+                  <label class="mini-label">📷 Image (Photo)</label>
+                  <input type="file" id="bookingPhotoInput" accept="image/*" />
+                </div>
+                <div>
+                  <label class="mini-label">🎬 Video</label>
+                  <input type="file" id="bookingVideoInput" accept="video/*" />
+                </div>
+                <div>
+                  <label class="mini-label">🎙️ Voice Note</label>
+                  <div style="display:flex; gap:6px; align-items:center; margin-bottom:5px; flex-wrap:wrap;">
+                    <button type="button" class="btn-amber" id="bookingRecordVoiceBtn" style="padding:5px 9px; font-size:10.5px; min-height:28px;">🎙️ Record Voice</button>
+                    <span id="bookingVoiceRecordStatus" style="font-size:10.5px; color:var(--slate-600);">No voice note recorded</span>
+                  </div>
+                  <input type="file" id="bookingAudioInput" accept="audio/*" />
+                  <audio id="bookingVoicePreviewPlayer" controls class="hidden" style="width:100%; margin-top:5px; height:30px;"></audio>
+                </div>
+                <div>
+                  <label class="mini-label">Service Booking Notes *</label>
+                  <textarea id="bookingNotesInput" rows="2" placeholder="Describe issue, error code, or maintenance request..." required></textarea>
+                </div>
+                <button type="submit" class="btn-primary" style="width:100%; padding:9px;">Book Maintenance ✓</button>
+              </form>
+              <div id="phonePartsContent" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <!-- SCREEN 4: CLIENT FEEDBACK -->
+            <div id="phoneScreenSnag" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="phone-screen-header">
+                <button type="button" class="btn-outline" data-phone-back data-i18n="backBtn" style="padding:4px 8px; font-size:10.5px; min-height:26px; flex-shrink:0;">← Back</button>
+                <strong id="phoneInnerSnagTitle" data-i18n="feedbackTitle">Client Feedback</strong>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+              <form id="phoneSnagForm" class="card" style="padding:11px; display:flex; flex-direction:column; gap:8px;">
+                <div>
+                  <label class="mini-label">📷 Image (Photo)</label>
+                  <input type="file" id="feedbackPhotoInput" accept="image/*" />
+                </div>
+                <div>
+                  <label class="mini-label">🎬 Video</label>
+                  <input type="file" id="feedbackVideoInput" accept="video/*" />
+                </div>
+                <div>
+                  <label class="mini-label">🎙️ Voice Note</label>
+                  <div style="display:flex; gap:6px; align-items:center; margin-bottom:5px; flex-wrap:wrap;">
+                    <button type="button" class="btn-amber" id="feedbackRecordVoiceBtn" style="padding:5px 9px; font-size:10.5px; min-height:28px;">🎙️ Record Voice</button>
+                    <span id="feedbackVoiceRecordStatus" style="font-size:10.5px; color:var(--slate-600);">No voice note recorded</span>
+                  </div>
+                  <input type="file" id="feedbackAudioInput" accept="audio/*" />
+                  <audio id="feedbackVoicePreviewPlayer" controls class="hidden" style="width:100%; margin-top:5px; height:30px;"></audio>
+                </div>
+                <div>
+                  <label class="mini-label">Client Feedback Notes *</label>
+                  <textarea id="phoneSnagNotes" rows="3" placeholder="Enter client maintenance feedback, print quality notes, or service requests..." required></textarea>
+                </div>
+                <button type="submit" class="btn-primary" style="width:100%; padding:9px;">Save Client Feedback ✓</button>
+              </form>
+
+              <div id="clientFeedbackLogCard" class="card" style="padding:10px; display:flex; flex-direction:column; gap:7px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <span class="mini-label" style="margin:0;">💬 Client Feedback Log</span>
+                  <span id="clientFeedbackCountBadge" class="badge badge-approved" style="font-size:9.5px; padding:2px 6px;">0 Entries</span>
+                </div>
+                <div id="clientFeedbackLogList" style="display:flex; flex-direction:column; gap:7px;"></div>
+              </div>
+            </div>
+
+            <!-- SCREEN 5: CLIENT CARE RULES -->
+            <div id="phoneScreenCare" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="phone-screen-header">
+                <button type="button" class="btn-outline" data-phone-back data-i18n="backBtn" style="padding:4px 8px; font-size:10.5px; min-height:26px; flex-shrink:0;">← Back</button>
+                <strong data-i18n="careTitle">Client Care Rules</strong>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+              <div id="phoneCareContent" class="card" style="padding:12px; font-size:12px; line-height:1.55;"></div>
+
+              <button type="button" class="btn-primary" id="toggleCareRuleEditBtn" style="width:100%; padding:9px;">✏️ Edit Client Care Rules</button>
+
+              <form id="careRuleIncrementalForm" class="card hidden" style="padding:11px; display:flex; flex-direction:column; gap:8px;">
+                <span class="mini-label" style="color:var(--primary-dark); margin:0;">🛡️ Incremental Client Care Rule Edit (OTP Required)</span>
+                <div>
+                  <label class="mini-label">Incremental Care Rule Addition / Update *</label>
+                  <textarea id="careRuleIncrementalInput" rows="2" placeholder="Add an incremental client care rule or maintenance instruction..." required></textarea>
+                </div>
+                <div>
+                  <label class="mini-label">Additional Notes</label>
+                  <textarea id="careRuleNotesInput" rows="2" placeholder="Optional context or technician notes..."></textarea>
+                </div>
+                <div>
+                  <label class="mini-label">📷 Image (Photo)</label>
+                  <input type="file" id="careRulePhotoInput" accept="image/*" />
+                </div>
+                <div>
+                  <label class="mini-label">🎬 Video</label>
+                  <input type="file" id="careRuleVideoInput" accept="video/*" />
+                </div>
+                <div>
+                  <label class="mini-label">🎙️ Voice Note</label>
+                  <div style="display:flex; gap:6px; align-items:center; margin-bottom:5px; flex-wrap:wrap;">
+                    <button type="button" class="btn-amber" id="careRuleRecordVoiceBtn" style="padding:5px 9px; font-size:10.5px; min-height:28px;">🎙️ Record Voice</button>
+                    <span id="careRuleVoiceRecordStatus" style="font-size:10.5px; color:var(--slate-600);">No voice note recorded</span>
+                  </div>
+                  <input type="file" id="careRuleAudioInput" accept="audio/*" />
+                  <audio id="careRuleVoicePreviewPlayer" controls class="hidden" style="width:100%; margin-top:5px; height:30px;"></audio>
+                </div>
+
+                <div style="background:var(--amber-light); border:1px solid var(--amber-border); border-radius:10px; padding:8px;">
+                  <span class="mini-label" style="color:var(--amber-dark);">🔐 Mobile OTP Verification for Care Rule Edit</span>
+                  <div class="otp-inline-row" style="margin-top:5px;">
+                    <input type="tel" id="careOtpPhoneInput" placeholder="+91 98765 43210" />
+                    <button type="button" class="btn-amber" id="careSendOtpBtn">Send OTP</button>
+                    <input type="text" id="careOtpCodeInput" placeholder="4-digit OTP" maxlength="4" />
+                    <button type="button" class="btn-primary" id="careVerifyOtpBtn">Verify OTP</button>
+                  </div>
+                  <div id="careOtpStatusMsg" style="font-size:10.5px; font-weight:700; color:var(--amber-dark); margin-top:5px;">
+                    Verify OTP before saving incremental care rule.
+                  </div>
+                </div>
+
+                <button type="submit" class="btn-emerald" style="width:100%; padding:9px;">Save Incremental Care Rule ✓</button>
+              </form>
+
+              <div class="card" style="padding:10px; display:flex; flex-direction:column; gap:6px;">
+                <span class="mini-label" style="margin:0;">📜 Incremental Care Rule Revisions</span>
+                <div id="careRuleRevisionsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+              </div>
+            </div>
+
+            <!-- SCREEN 6: REGISTER / EDIT PRINTER & INLINE NEW CLIENT -->
+            <div id="phoneScreenItemForm" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="phone-screen-header">
+                <button type="button" class="btn-outline" id="closeItemModalBtn" data-i18n="backBtn" style="padding:4px 8px; font-size:10.5px; min-height:26px; flex-shrink:0;">← Back</button>
+                <strong id="itemModalTitle" data-i18n="createItemTitle">Register Printer</strong>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+
+              <div style="font-size:10.5px; font-weight:700; color:var(--primary); background:var(--primary-light); border:1px solid var(--primary-border); border-radius:9px; padding:7px 9px;" id="itemModalSubLabel">
+                OTP-Verified Printer Registration
+              </div>
+
+              <form id="itemModalForm" class="card" style="padding:11px; display:flex; flex-direction:column; gap:9px;">
+                <div id="itemSiteFieldGroup" style="background:var(--linen-50); border:1px solid var(--linen-200); border-radius:10px; padding:9px; display:flex; flex-direction:column; gap:7px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <label class="mini-label" style="margin:0;">Client *</label>
+                    <button type="button" class="btn-primary" id="toggleInlineNewSiteBtn" style="padding:3px 8px; font-size:10px; min-height:24px;">+ New Client</button>
+                  </div>
+                  <select id="itemSiteSelect"></select>
+
+                  <div id="inlineNewSiteBox" class="hidden" style="background:var(--white); border:1.5px solid var(--primary-border); border-radius:10px; padding:9px; display:flex; flex-direction:column; gap:7px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <strong style="font-size:11.5px; color:var(--primary-dark);">Register New Client</strong>
+                      <button type="button" class="btn-outline" id="cancelInlineNewSiteBtn" style="padding:2px 7px; font-size:10px; min-height:24px;">Cancel</button>
+                    </div>
+                    <div>
+                      <label class="mini-label">Client Name *</label>
+                      <input type="text" id="newSiteNameInput" placeholder="e.g., Horizon Print & Packaging Ltd" />
+                    </div>
+                    <div>
+                      <label class="mini-label">Client Division / Department</label>
+                      <input type="text" id="newSiteClientInput" placeholder="e.g., Commercial Print Operations" />
+                    </div>
+                    <div>
+                      <label class="mini-label">Client Contact / Service Lead</label>
+                      <input type="text" id="newSiteLeadInput" placeholder="e.g., Devika Nair" />
+                    </div>
+                    <div>
+                      <label class="mini-label">Client Location / Address</label>
+                      <input type="text" id="newSiteLocationInput" placeholder="e.g., Infopark, Kochi" />
+                    </div>
+                    <div>
+                      <label class="mini-label">📍 Geo-Coordinates (Lat, Lng)</label>
+                      <div style="display:flex; gap:6px;">
+                        <input type="text" id="newSiteGeoInput" placeholder="10.0159, 76.3419" style="flex:1;" />
+                        <button type="button" class="btn-outline" id="captureSiteGeoBtn" style="padding:6px 9px; font-size:10.5px;">📡 GPS</button>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="mini-label">📷 Client Location Photo</label>
+                      <input type="file" id="newSitePhotoInput" accept="image/*" />
+                    </div>
+                    <div>
+                      <label class="mini-label">🎬 Client Walkthrough Video</label>
+                      <input type="file" id="newSiteVideoInput" accept="video/*" />
+                    </div>
+                    <div>
+                      <label class="mini-label">🎙️ Client Voice Note</label>
+                      <div style="display:flex; gap:6px; align-items:center; margin-bottom:5px; flex-wrap:wrap;">
+                        <button type="button" class="btn-amber" id="siteRecordVoiceBtn" style="padding:5px 9px; font-size:10.5px; min-height:28px;">🎙️ Record Voice</button>
+                        <span id="siteVoiceRecordStatus" style="font-size:10.5px; color:var(--slate-600);">No voice recorded</span>
+                      </div>
+                      <input type="file" id="newSiteAudioInput" accept="audio/*" />
+                      <audio id="siteVoicePreviewPlayer" controls class="hidden" style="width:100%; margin-top:5px; height:30px;"></audio>
+                    </div>
+
+                    <div id="siteOtpGateBox" style="background:var(--amber-light); border:1px solid var(--amber-border); border-radius:10px; padding:9px;">
+                      <span class="mini-label" style="color:var(--amber-dark);">🔐 Mobile OTP Verification Required for Client</span>
+                      <div class="otp-inline-row" style="margin-top:5px;">
+                        <input type="tel" id="siteOtpPhoneInput" placeholder="+91 98765 43210" />
+                        <button type="button" class="btn-amber" id="siteSendOtpBtn">Send OTP</button>
+                        <input type="text" id="siteOtpCodeInput" placeholder="4-digit OTP" maxlength="4" />
+                        <button type="button" class="btn-primary" id="siteVerifyOtpBtn">Verify OTP</button>
+                      </div>
+                      <div id="siteOtpStatusMsg" style="font-size:10.5px; font-weight:700; color:var(--amber-dark); margin-top:5px;">
+                        Enter mobile number and verify OTP before saving client.
+                      </div>
+                    </div>
+
+                    <button type="button" class="btn-emerald" id="saveInlineNewSiteBtn" style="width:100%; padding:9px; font-size:11px;">Save New Client ✓</button>
+                  </div>
+                </div>
+
+                <div id="itemFieldsWrapper" style="display:flex; flex-direction:column; gap:8px;">
+                  <div>
+                    <label class="mini-label">Printer Code / Serial ID * (Required)</label>
+                    <input type="text" id="itemCodeInput" placeholder="e.g., PRT-105" required />
+                  </div>
+                  <div>
+                    <label class="mini-label">Printer Model Name</label>
+                    <input type="text" id="itemNameInput" placeholder="e.g., PrintPro A3 Laserjet" />
+                  </div>
+                  <div>
+                    <label class="mini-label">Dimensions &amp; DPI</label>
+                    <input type="text" id="itemDimsInput" placeholder="920 × 680 × 780 mm • 1200 DPI" />
+                  </div>
+                  <div>
+                    <label class="mini-label">Print Engine &amp; Supplies</label>
+                    <input type="text" id="itemMaterialInput" placeholder="CMYK Toner + Precision Fuser" />
+                  </div>
+                  <div>
+                    <label class="mini-label">Registration Tolerance</label>
+                    <input type="text" id="itemToleranceInput" placeholder="±0.05 mm" />
+                  </div>
+                  <div>
+                    <label class="mini-label">Printer Icon</label>
+                    <select id="itemIconInput">
+                      <option value="🖨️">🖨️ Enterprise Printer</option>
+                      <option value="⚡">⚡ High-Speed Laser</option>
+                      <option value="🎨">🎨 Production Press</option>
+                      <option value="📄">📄 Multifunction Copier</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="mini-label">📷 Printer Photo</label>
+                    <input type="file" id="itemPhotoInput" accept="image/*" />
+                  </div>
+                  <div>
+                    <label class="mini-label">🎬 Printer Inspection Video</label>
+                    <input type="file" id="itemVideoInput" accept="video/*" />
+                  </div>
+                  <div>
+                    <label class="mini-label">🎙️ Voice Note</label>
+                    <div style="display:flex; gap:6px; align-items:center; margin-bottom:5px; flex-wrap:wrap;">
+                      <button type="button" class="btn-amber" id="itemRecordVoiceBtn" style="padding:5px 9px; font-size:10.5px; min-height:28px;">🎙️ Record Voice</button>
+                      <span id="itemVoiceRecordStatus" style="font-size:10.5px; color:var(--slate-600);">No voice note recorded</span>
+                    </div>
+                    <input type="file" id="itemAudioFileInput" accept="audio/*" />
+                    <audio id="itemVoicePreviewPlayer" controls class="hidden" style="width:100%; margin-top:5px; height:30px;"></audio>
+                  </div>
+                  <div>
+                    <label class="mini-label">Maintenance Notes</label>
+                    <textarea id="itemNotesInput" rows="2" placeholder="Service schedule & calibration notes..."></textarea>
+                  </div>
+                  <div>
+                    <label class="mini-label">Client Care Rules</label>
+                    <textarea id="itemCareInput" rows="2" placeholder="Use clean dry lint-free media; run scheduled maintenance..."></textarea>
+                  </div>
+
+                  <div id="itemOtpGateBox" style="background:var(--amber-light); border:1px solid var(--amber-border); border-radius:10px; padding:9px;">
+                    <span class="mini-label" id="itemOtpGateTitle" style="color:var(--amber-dark);">🔐 Mobile OTP Verification Required</span>
+                    <div class="otp-inline-row" style="margin-top:5px;">
+                      <input type="tel" id="itemOtpPhoneInput" placeholder="+91 98765 43210" />
+                      <button type="button" class="btn-amber" id="itemSendOtpBtn">Send OTP</button>
+                      <input type="text" id="itemOtpCodeInput" placeholder="4-digit OTP" maxlength="4" />
+                      <button type="button" class="btn-primary" id="itemVerifyOtpBtn">Verify OTP</button>
+                    </div>
+                    <div id="itemOtpStatusMsg" style="font-size:10.5px; font-weight:700; color:var(--amber-dark); margin-top:5px;">
+                      Enter mobile number and verify OTP before saving printer.
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn-emerald" id="saveItemSubmitBtn" style="width:100%; padding:10px;">Save Printer ✓</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- SCREEN 7: APPROVALS & HANDOVER MILESTONE -->
+            <div id="phoneScreenSpecApproval" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="phone-screen-header">
+                <button type="button" class="btn-outline" data-phone-back data-i18n="backBtn" style="padding:4px 8px; font-size:10.5px; min-height:26px; flex-shrink:0;">← Back</button>
+                <strong data-i18n="approvalsTitle">Approvals &amp; Handover</strong>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+
+              <div style="background:var(--primary-light); border:1px solid var(--primary-border); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+                <span class="mini-label" style="color:var(--primary); margin:0;">🏁 Client Handover Milestone</span>
+                <div style="font-size:12.5px; font-weight:800; color:var(--primary-dark);">Printer Maintenance Handover</div>
+                <p style="font-size:11px; color:var(--slate-700); line-height:1.4;">
+                  Completing handover finalizes maintenance sign-off and locks the latest approved printer specification.
+                </p>
+                <div id="milestoneStatusAlert" style="padding:8px 9px; border-radius:9px; background:var(--white); border:1px solid var(--primary-border); font-size:11px;"></div>
+                <button type="button" class="btn-emerald" id="completeMilestoneBtn" style="width:100%; padding:9px; font-size:11px;">
+                  ✨ Complete Printer Handover
+                </button>
+              </div>
+
+              <div id="mobileApprovalQueueCard" class="card" style="padding:10px; display:flex; flex-direction:column; gap:7px;">
+                <span class="mini-label" style="margin:0;">Approval Queue (Sign Off Before Handover)</span>
+                <div id="mobileApprovalQueueList" style="display:flex; flex-direction:column; gap:6px;"></div>
+              </div>
+            </div>
+
+            <!-- SCREEN 8: CLIENT REPORT -->
+            <div id="phoneScreenSiteReport" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+              <div class="phone-screen-header">
+                <button type="button" class="btn-outline" data-phone-back data-i18n="backBtn" style="padding:4px 8px; font-size:10.5px; min-height:26px; flex-shrink:0;">← Back</button>
+                <strong data-i18n="reportTitle">Client Report</strong>
+                <select class="screen-lang-select" data-lang-select aria-label="Select Language"></select>
+              </div>
+              <div class="card" style="padding:10px;">
+                <div id="siteReportTitle" style="font-size:12px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Client Report</div>
+                <div id="siteReportSubtitle" style="font-size:10.5px; color:var(--slate-500); margin-bottom:8px;"></div>
+                <div id="siteReportStats" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-bottom:8px;"></div>
+                <div id="siteReportList" style="display:flex; flex-direction:column; gap:6px;"></div>
+              </div>
+            </div>
+
+            <footer style="text-align:center; padding:8px 6px 2px; font-size:10px; font-weight:700; color:var(--slate-500); border-top:1px dashed var(--linen-200);">
+              Powered by DoWell Research
+            </footer>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const CLIENTS = [
+      {
+        id: "CLI-01",
+        name: "Meridian Commercial Spaces",
+        client: "Meridian Commercial Spaces",
+        lead: "Ar. Rohan Kulkarni",
+        location: "BKC, Mumbai",
+        geo: "19.0653, 72.8687",
+        photoUrl: "",
+        videoUrl: "",
+        audioUrl: ""
+      },
+      {
+        id: "CLI-02",
+        name: "Malabar Estates & Interiors",
+        client: "Malabar Estates & Interiors",
+        lead: "Er. Ananya Menon",
+        location: "Marine Drive, Kochi",
+        geo: "9.9781, 76.2764",
+        photoUrl: "",
+        videoUrl: "",
+        audioUrl: ""
+      }
+    ];
+
+    const PRINTERS = [
+      {
+        id: "PRT-101",
+        clientId: "CLI-01",
+        stickerCode: "STK-001",
+        icon: "🖨️",
+        name: "ProJet X650 Enterprise Printer",
+        dimensions: "1180 × 760 × 1040 mm • 1200 × 2400 DPI",
+        material: "High-Yield Pigment CMYK + Precision Fuser System",
+        tolerance: "±0.05 mm Pass Registration",
+        notes: "Scheduled preventive maintenance every 100,000 pages; inspect fuser roller & feed sensors.",
+        careRules: "Use clean dry lint-free media; run monthly printhead/drum calibration; avoid humid storage above 75% RH.",
+        imageUrl: "https://placehold.co/600x360/7c471b/fdf9f4?text=PRT-101+ProJet+X650+Printer",
+        videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        audioUrl: "sample-voice",
+        handoverClean: false,
+        versions: [
+          {
+            version: 1,
+            timestamp: "Initial Approved",
+            name: "ProJet X650 Enterprise Printer",
+            dimensions: "1180 × 760 × 1040 mm • 1200 × 2400 DPI",
+            material: "High-Yield Pigment CMYK + Precision Fuser System",
+            tolerance: "±0.05 mm Pass Registration",
+            notes: "Scheduled preventive maintenance every 100,000 pages; inspect fuser roller & feed sensors.",
+            careRules: "Use clean dry lint-free media; run monthly printhead/drum calibration; avoid humid storage above 75% RH.",
+            imageUrl: "https://placehold.co/600x360/7c471b/fdf9f4?text=PRT-101+ProJet+X650+Printer",
+            videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            audioUrl: "sample-voice"
+          }
+        ]
+      },
+      {
+        id: "PRT-102",
+        clientId: "CLI-01",
+        stickerCode: "STK-002",
+        icon: "⚡",
+        name: "VersaPrint A3 Duplex Laser",
+        dimensions: "890 × 680 × 760 mm • 1200 DPI",
+        material: "Micro-Fine Toner + Auto Duplexer",
+        tolerance: "±0.08 mm",
+        notes: "Inspect duplex guide rollers and laser scanner mirror dust weekly.",
+        careRules: "Power down before removing drum or fuser units; keep ventilation vents clear.",
+        imageUrl: "https://placehold.co/600x360/572f0f/fdf9f4?text=PRT-102+VersaPrint+A3+Laser",
+        videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        audioUrl: "sample-voice",
+        handoverClean: false,
+        versions: [
+          {
+            version: 1,
+            timestamp: "Initial Approved",
+            name: "VersaPrint A3 Duplex Laser",
+            dimensions: "890 × 680 × 760 mm • 1200 DPI",
+            material: "Micro-Fine Toner + Auto Duplexer",
+            tolerance: "±0.08 mm",
+            notes: "Inspect duplex guide rollers and laser scanner mirror dust weekly.",
+            careRules: "Power down before removing drum or fuser units; keep ventilation vents clear.",
+            imageUrl: "https://placehold.co/600x360/572f0f/fdf9f4?text=PRT-102+VersaPrint+A3+Laser",
+            videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            audioUrl: "sample-voice"
+          }
+        ]
+      },
+      {
+        id: "PRT-201",
+        clientId: "CLI-02",
+        stickerCode: "STK-003",
+        icon: "🎨",
+        name: "ColorMax Production Press",
+        dimensions: "1640 × 980 × 1390 mm • 2400 DPI",
+        material: "Production CMYK + Inline Spectrophotometer",
+        tolerance: "±0.04 mm",
+        notes: "Calibrate inline color sensor and inspect paper feed air knives each shift.",
+        careRules: "Use manufacturer-approved paper stocks; log fuser and drum counter readings daily.",
+        imageUrl: "https://placehold.co/600x360/361b07/fdf9f4?text=PRT-201+ColorMax+Press",
+        videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        audioUrl: "sample-voice",
+        handoverClean: true,
+        versions: [
+          {
+            version: 1,
+            timestamp: "Initial Approved",
+            name: "ColorMax Production Press",
+            dimensions: "1640 × 980 × 1390 mm • 2400 DPI",
+            material: "Production CMYK + Inline Spectrophotometer",
+            tolerance: "±0.04 mm",
+            notes: "Calibrate inline color sensor and inspect paper feed air knives each shift.",
+            careRules: "Use manufacturer-approved paper stocks; log fuser and drum counter readings daily.",
+            imageUrl: "https://placehold.co/600x360/361b07/fdf9f4?text=PRT-201+ColorMax+Press",
+            videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            audioUrl: "sample-voice"
+          }
+        ]
+      }
+    ];
+
+    const AUDIT_LOGS = [
+      { id: "LOG-901", printerId: "PRT-101", category: "Printer Spec", target: "PRT-101", summary: "Initial printer commissioning & fuser calibration approved", status: "Approved" },
+      { id: "LOG-902", printerId: "PRT-101", category: "Maintenance", target: "PRT-101", summary: "Paper feed roller tension recalibrated", status: "Pending" },
+      { id: "LOG-903", printerId: "PRT-102", category: "Printer Spec", target: "PRT-102", summary: "Duplex roller & fuser thermal test verified", status: "Approved" }
+    ];
+
+    const CLIENT_FEEDBACK_LOGS = [
+      {
+        id: "FB-101",
+        printerId: "PRT-101",
+        target: "PRT-101 — ProJet X650 Enterprise Printer",
+        timestamp: "Maintenance Check • Verified",
+        notes: "Client confirmed crisp output on 120 GSM brochure stock with zero fuser creasing.",
+        imageUrl: "",
+        videoUrl: "",
+        audioUrl: ""
+      }
+    ];
+
+    const MAINTENANCE_BOOKINGS = [
+      {
+        id: "BK-201",
+        printerId: "PRT-101",
+        serviceType: "Preventive Maintenance",
+        preferredDate: "2026-12-05T10:30",
+        notes: "Routine fuser inspection and feed roller cleaning.",
+        imageUrl: "",
+        videoUrl: "",
+        audioUrl: "",
+        status: "Scheduled"
+      }
+    ];
+
+    const CARE_RULE_REVISIONS = [
+      {
+        id: "CR-1",
+        printerId: "PRT-101",
+        ruleDelta: "Run scheduled printhead & drum calibration every 15,000 pages.",
+        notes: "Initial baseline care rule",
+        imageUrl: "",
+        videoUrl: "",
+        audioUrl: "",
+        timestamp: "Baseline • OTP Verified"
+      }
+    ];
+
+    const STICKERS = [
+      { code: "STK-001", printerId: "PRT-101" },
+      { code: "STK-002", printerId: "PRT-102" },
+      { code: "STK-003", printerId: "PRT-201" },
+      { code: "STK-007", printerId: null },
+      { code: "STK-008", printerId: null },
+      { code: "STK-009", printerId: null },
+      { code: "STK-010", printerId: null }
+    ];
+
+    let activeClientId = "CLI-01";
+    let activePrinterId = "PRT-101";
+    let workflowUnlocked = false;
+    let activePhoneScreen = "scanner";
+    let editingPrinterId = null;
+    let pendingBlankStickerCode = null;
+    let currentLang = "en";
+
+    let clientGeneratedOtp = null;
+    let clientOtpVerified = false;
+    let printerGeneratedOtp = null;
+    let printerOtpVerified = false;
+    let clientRecordedAudioUrl = "";
+    let printerRecordedAudioUrl = "";
+    let feedbackRecordedAudioUrl = "";
+    let bookingRecordedAudioUrl = "";
+    let careRuleRecordedAudioUrl = "";
+    let careRuleGeneratedOtp = null;
+    let careRuleOtpVerified = false;
+
+    let demoRunning = true;
+    let demoStepIndex = 0;
+    let demoTimerId = null;
+    let suppressManualPause = false;
+
+    const DEMO_STEPS = [
+      {
+        label: "Step 1/6: Scanning linked printer QR sticker STK-001 (PRT-101)...",
+        run: () => {
+          openPhoneScreen("scanner");
+          const sel = document.getElementById("landingStickerSelect");
+          if (sel) sel.value = "STK-001";
+          const winLabel = document.getElementById("landingWindowLabel");
+          if (winLabel) winLabel.textContent = "Detected: STK-001";
+          evaluateScannedSticker("STK-001", document.getElementById("landingScanResultBox"));
+        }
+      },
+      {
+        label: "Step 2/6: Opening Printer Lifecycle Home for ProJet X650...",
+        run: () => {
+          activePrinterId = "PRT-101";
+          activeClientId = "CLI-01";
+          unlockMainWorkflow();
+          renderAll();
+          openPhoneScreen("home");
+        }
+      },
+      {
+        label: "Step 3/6: Inspecting printer specifications...",
+        run: () => {
+          openPhoneScreen("spec");
+        }
+      },
+      {
+        label: "Step 4/6: Opening Client Feedback & maintenance notes...",
+        run: () => {
+          openPhoneScreen("snag");
+        }
+      },
+      {
+        label: "Step 5/6: Reviewing Client Care Rules & maintenance intervals...",
+        run: () => {
+          openPhoneScreen("care");
+        }
+      },
+      {
+        label: "Step 6/6: Reviewing Client Report for Meridian Commercial Spaces...",
+        run: () => {
+          openPhoneScreen("siteReport");
+        }
+      }
+    ];
+
+    function updateDemoHud() {
+      const toggleBtn = document.getElementById("demoToggleBtn");
+      const stepText = document.getElementById("demoStepText");
+      const stepCounter = document.getElementById("demoStepCounter");
+      const progressFill = document.getElementById("demoProgressFill");
+
+      if (toggleBtn) {
+        toggleBtn.textContent = demoRunning ? "⏸ Pause" : "▶ Demo";
+        toggleBtn.classList.toggle("demo-active", demoRunning);
+      }
+      if (stepText && DEMO_STEPS[demoStepIndex]) {
+        stepText.textContent = DEMO_STEPS[demoStepIndex].label;
+      }
+      if (stepCounter) {
+        stepCounter.textContent = `${demoStepIndex + 1}/${DEMO_STEPS.length}`;
+      }
+      if (progressFill) {
+        const pct = ((demoStepIndex + 1) / DEMO_STEPS.length) * 100;
+        progressFill.style.width = `${pct}%`;
+      }
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) {
+          resolve("");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Failed to read file"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function playSampleVoiceNote(playerEl) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+        if (playerEl) {
+          playerEl.setAttribute("data-sample-played", "true");
+        }
+      } catch (_err) {}
+    }
+
+    const UI_TRANSLATIONS = {
+      en: {
+        step1Scan: "Step 1 • Printer QR Sticker Scan",
+        scanTitle: "Scan QR code on Printer",
+        scanDesc: "",
+        selectStickerLabel: "Select Printer QR Sticker Option",
+        scanBtn: "📷 Scan Selected Printer QR Sticker",
+        homeLabel: "Printer Lifecycle Home",
+        cardSpec: "Specification",
+        cardSpecSub: "Specs, ink/media & service notes",
+        cardPartsSub: "Book service with media & voice",
+        cardCare: "Client Care Rules",
+        cardCareSub: "Maintenance intervals & warranty rules",
+        overviewLabel: "Active Scanned Printer Overview",
+        approvalsBtnShort: "✅ Approvals",
+        reportBtnShort: "📊 Client Report",
+        historyLabel: "Maintenance & Change History",
+        boundQrLabel: "Bound Printer QR Sticker & Linear Barcode",
+        editItemBtn: "✏️ Edit Printer Details",
+        backBtn: "← Back",
+        specTitle: "Specification",
+        partsTitle: "Maintenance Booking",
+        feedbackTitle: "Client Feedback",
+        careTitle: "Client Care Rules",
+        createItemTitle: "Register Printer",
+        approvalsTitle: "Approvals & Handover",
+        reportTitle: "Client Report"
+      },
+      hi: {
+        step1Scan: "चरण 1 • प्रिंटर QR स्टिकर स्कैन",
+        scanTitle: "Scan QR code on Printer",
+        scanDesc: "",
+        selectStickerLabel: "प्रिंटर QR स्टिकर विकल्प चुनें",
+        scanBtn: "📷 चयनित प्रिंटर QR स्टिकर स्कैन करें",
+        homeLabel: "प्रिंटर लाइफ़साइकिल होम",
+        cardSpec: "प्रिंटर विवरण",
+        cardSpecSub: "विवरण, इंक/मीडिया और सर्विस नोट्स",
+        cardCare: "क्लाइंट केयर नियम",
+        cardCareSub: "रखरखाव नियम और वारंटी निर्देश",
+        overviewLabel: "सक्रिय स्कैन प्रिंटर का अवलोकन",
+        approvalsBtnShort: "✅ अनुमोदन",
+        reportBtnShort: "📊 क्लाइंट रिपोर्ट",
+        historyLabel: "रखरखाव और बदलाव इतिहास",
+        boundQrLabel: "लिंक प्रिंटर QR स्टिकर और बारकोड",
+        editItemBtn: "✏️ प्रिंटर विवरण संपादित करें",
+        backBtn: "← वापस",
+        specTitle: "प्रिंटर विवरण",
+        partsTitle: "सर्विस और हैंडओवर",
+        feedbackTitle: "क्लाइंट फ़ीडबैक",
+        careTitle: "क्लाइंट केयर नियम",
+        createItemTitle: "नया प्रिंटर जोड़ें",
+        approvalsTitle: "अनुमोदन और हैंडओवर",
+        reportTitle: "क्लाइंट रिपोर्ट"
+      },
+      ml: {
+        step1Scan: "ഘട്ടം 1 • പ്രിന്റർ QR സ്റ്റിക്കർ സ്കാൻ",
+        scanTitle: "Scan QR code on Printer",
+        scanDesc: "",
+        selectStickerLabel: "പ്രിന്റർ QR സ്റ്റിക്കർ തിരഞ്ഞെടുക്കുക",
+        scanBtn: "📷 പ്രിന്റർ QR സ്റ്റിക്കർ സ്കാൻ ചെയ്യുക",
+        homeLabel: "പ്രിന്റർ ഹോം",
+        cardSpec: "പ്രിന്റർ സ്പെസിഫിക്കേഷൻ",
+        cardSpecSub: "വിവരങ്ങൾ, മീഡിയ & സർവീസ് വിവരങ്ങൾ",
+        cardCare: "ക്ലയന്റ് പരിപാലന നിയമങ്ങൾ",
+        cardCareSub: "മെയിന്റനൻസ് നിയമങ്ങളും വാറന്റിയും",
+        overviewLabel: "സ്കാൻ ചെയ്ത പ്രിന്ററിന്റെ വിവരങ്ങൾ",
+        approvalsBtnShort: "✅ അംഗീകാരം",
+        reportBtnShort: "📊 ക്ലയന്റ് റിപ്പോർട്ട്",
+        historyLabel: "മെയിന്റനൻസും മാറ്റങ്ങളുടെ ചരിത്രവും",
+        boundQrLabel: "QR സ്റ്റിക്കറും ബാർകോഡും",
+        editItemBtn: "✏️ പ്രിന്റർ വിവരങ്ങൾ മാറ്റുക",
+        backBtn: "← തിരികെ",
+        specTitle: "പ്രിന്റർ സ്പെസിഫിക്കേഷൻ",
+        partsTitle: "സർവീസും കൈമാറ്റവും",
+        feedbackTitle: "ക്ലയന്റ് ഫീഡ്ബാക്ക്",
+        careTitle: "ക്ലയന്റ് പരിപാലന നിയമങ്ങൾ",
+        createItemTitle: "പുതിയ പ്രിന്റർ ചേർക്കുക",
+        approvalsTitle: "അംഗീകാരവും കൈമാറ്റവും",
+        reportTitle: "ക്ലയന്റ് റിപ്പോർട്ട്"
+      },
+      ta: {
+        step1Scan: "படி 1 • பிரிண்டர் QR ஸ்டிக்கர் ஸ்கேன்",
+        scanTitle: "Scan QR code on Printer",
+        scanDesc: "",
+        selectStickerLabel: "பிரிண்டர் QR ஸ்டிக்கர் விருப்பத்தைத் தேர்ந்தெடுக்கவும்",
+        scanBtn: "📷 பிரிண்டர் QR ஸ்டிக்கரை ஸ்கேன் செய்க",
+        homeLabel: "பிரிண்டர் முகப்பு",
+        cardSpec: "பிரிண்டர் விவரக்குறிப்பு",
+        cardSpecSub: "விவரங்கள், மை/மீடியா & சேவை குறிப்புகள்",
+        cardCare: "கிளையண்ட் பராமரிப்பு விதிகள்",
+        cardCareSub: "பராமரிப்பு இடைவெளி & உத்தரவாதம்",
+        overviewLabel: "ஸ்கேன் செய்யப்பட்ட பிரிண்டர் விவரம்",
+        approvalsBtnShort: "✅ ஒப்புதல்",
+        reportBtnShort: "📊 கிளையண்ட் அறிக்கை",
+        historyLabel: "பராமரிப்பு மற்றும் மாற்ற வரலாறு",
+        boundQrLabel: "QR ஸ்டிக்கர் & பார்கோடு",
+        editItemBtn: "✏️ பிரிண்டர் விவரங்களைத் திருத்து",
+        backBtn: "← பின்செல்",
+        specTitle: "பிரிண்டர் விவரக்குறிப்பு",
+        partsTitle: "சேவை & ஒப்படைப்பு",
+        feedbackTitle: "வாடிக்கையாளர் கருத்து",
+        careTitle: "கிளையண்ட் பராமரிப்பு விதிகள்",
+        createItemTitle: "புதிய பிரிண்டரைச் சேர்க்கவும்",
+        approvalsTitle: "ஒப்புதல் & ஒப்படைப்பு",
+        reportTitle: "கிளையண்ட் அறிக்கை"
+      }
+    };
+
+    const LANG_OPTIONS = [
+      { code: "en", label: "English" },
+      { code: "hi", label: "हिन्दी (Hindi)" },
+      { code: "ml", label: "മലയാളം (Malayalam)" },
+      { code: "ta", label: "தமிழ் (Tamil)" },
+      { code: "as", label: "অসমীয়া (Assamese)" },
+      { code: "bn", label: "বাংলা (Bengali)" },
+      { code: "brx", label: "बड़ो (Bodo)" },
+      { code: "doi", label: "डोगरी (Dogri)" },
+      { code: "gu", label: "ગુજરાતી (Gujarati)" },
+      { code: "kn", label: "ಕನ್ನಡ (Kannada)" },
+      { code: "ks", label: "कॉशुर / كٲشُر (Kashmiri)" },
+      { code: "kok", label: "कोंकणी (Konkani)" },
+      { code: "mai", label: "मैथिली (Maithili)" },
+      { code: "mni", label: "মৈতৈলোন্ (Manipuri)" },
+      { code: "mr", label: "मराठी (Marathi)" },
+      { code: "ne", label: "नेपाली (Nepali)" },
+      { code: "or", label: "ଓଡ଼ିଆ (Odia)" },
+      { code: "pa", label: "ਪੰਜਾਬੀ (Punjabi)" },
+      { code: "sa", label: "संस्कृतम् (Sanskrit)" },
+      { code: "sat", label: "ᱥᱟᱱᱛᱟᱲᱤ (Santali)" },
+      { code: "sd", label: "سنڌي / सिन्धी (Sindhi)" },
+      { code: "te", label: "తెలుగు (Telugu)" },
+      { code: "ur", label: "اردو (Urdu)" }
+    ];
+
+    function getTranslatedLabel(key) {
+      const exactDict = UI_TRANSLATIONS[currentLang];
+      if (exactDict && exactDict[key]) return exactDict[key];
+      const baseEn = UI_TRANSLATIONS.en[key] || "";
+      const langObj = LANG_OPTIONS.find(l => l.code === currentLang);
+      if (!langObj || currentLang === "en") return baseEn;
+      return `${baseEn} • ${langObj.label}`;
+    }
+
+    function syncLanguageSelectors() {
+      document.querySelectorAll("[data-lang-select]").forEach(sel => {
+        if (sel.options.length !== LANG_OPTIONS.length) {
+          sel.innerHTML = LANG_OPTIONS.map(opt => `<option value="${opt.code}">${opt.label}</option>`).join("");
+        }
+        sel.value = currentLang;
+      });
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        const translated = getTranslatedLabel(key);
+        if (translated) el.textContent = translated;
+      });
+    }
+
+    function setupVoiceRecorder(btnId, statusId, playerId, onAudioReady) {
+      const btn = document.getElementById(btnId);
+      const statusEl = document.getElementById(statusId);
+      const playerEl = document.getElementById(playerId);
+      if (!btn || !statusEl) return;
+
+      let mediaRecorder = null;
+      let chunks = [];
+      let recording = false;
+
+      btn.addEventListener("click", async () => {
+        if (demoRunning && !suppressManualPause) stopAutoDemo("Paused for manual voice recording");
+        if (!recording) {
+          try {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+              const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              chunks = [];
+              mediaRecorder = new MediaRecorder(stream);
+              mediaRecorder.ondataavailable = e => {
+                if (e.data && e.data.size > 0) chunks.push(e.data);
+              };
+              mediaRecorder.onstop = () => {
+                stream.getTracks().forEach(t => t.stop());
+                const blob = new Blob(chunks, { type: "audio/webm" });
+                const reader = new FileReader();
+                reader.onload = () => {
+                  const dataUrl = String(reader.result || "");
+                  onAudioReady(dataUrl);
+                  if (playerEl) {
+                    playerEl.src = dataUrl;
+                    playerEl.classList.remove("hidden");
+                  }
+                  statusEl.textContent = "✓ Voice note recorded";
+                };
+                reader.readAsDataURL(blob);
+              };
+              mediaRecorder.start();
+              recording = true;
+              btn.textContent = "⏹ Stop Recording";
+              statusEl.textContent = "Recording voice note...";
+              return;
+            }
+          } catch (_err) {}
+
+          onAudioReady("sample-voice");
+          if (playerEl) {
+            playerEl.classList.remove("hidden");
+            playerEl.addEventListener("play", () => playSampleVoiceNote(playerEl), { once: true });
+          }
+          playSampleVoiceNote(playerEl);
+          statusEl.textContent = "✓ Sample voice note attached";
+        } else {
+          recording = false;
+          btn.textContent = "🎙️ Record Voice";
+          if (mediaRecorder && mediaRecorder.state !== "inactive") {
+            mediaRecorder.stop();
+          }
+        }
+      });
+    }
+
+    function getActivePrinter() {
+      return PRINTERS.find(p => p.id === activePrinterId) || PRINTERS[0];
+    }
+
+    function getClientById(clientId) {
+      return CLIENTS.find(c => c.id === clientId) || CLIENTS[0];
+    }
+
+    function renderQrIntoElement(el, text, size = 92) {
+      if (!el) return;
+      el.innerHTML = "";
+      const payload = String(text || "PURETRACE-PRINT");
+      if (typeof window.QRCode === "function") {
+        try {
+          new window.QRCode(el, {
+            text: payload,
+            width: size,
+            height: size,
+            colorDark: "#361b07",
+            colorLight: "#ffffff",
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+          return;
+        } catch (_e) {}
+      }
+      // Deterministic visual QR-style matrix fallback so a crisp scannable-look QR graphic always renders
+      const cells = 15;
+      const cellPx = Math.max(4, Math.floor(size / cells));
+      const actualSize = cellPx * cells;
+      let hash = 2166136261;
+      for (let i = 0; i < payload.length; i++) {
+        hash ^= payload.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      let rects = "";
+      const isFinder = (r, c) =>
+        (r < 5 && c < 5) ||
+        (r < 5 && c >= cells - 5) ||
+        (r >= cells - 5 && c < 5);
+      const finderFilled = (r, c) => {
+        const lr = r >= cells - 5 ? r - (cells - 5) : r;
+        const lc = c >= cells - 5 ? c - (cells - 5) : c;
+        if (lr === 0 || lr === 4 || lc === 0 || lc === 4) return true;
+        if (lr >= 1 && lr <= 3 && lc >= 1 && lc <= 3) return true;
+        return false;
+      };
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          let dark = false;
+          if (isFinder(r, c)) {
+            dark = finderFilled(r, c);
+          } else {
+            const bitSeed = ((hash >>> ((r * cells + c) % 24)) ^ (r * 13 + c * 7)) & 1;
+            dark = bitSeed === 1;
+          }
+          if (dark) {
+            rects += `<rect x="${c * cellPx}" y="${r * cellPx}" width="${cellPx}" height="${cellPx}" fill="#361b07" />`;
+          }
+        }
+      }
+      el.innerHTML = `<svg width="${actualSize}" height="${actualSize}" viewBox="0 0 ${actualSize} ${actualSize}" xmlns="http://www.w3.org/2000/svg" style="display:block;border-radius:4px;">${rects}</svg>`;
+    }
+
+    function renderAll() {
+      const printer = getActivePrinter();
+      const client = getClientById(printer.clientId);
+      const latestVer = printer.versions && printer.versions.length ? printer.versions[printer.versions.length - 1] : printer;
+      const verNum = latestVer.version || 1;
+
+      const badge = document.getElementById("phoneTopStickerBadge");
+      if (badge) {
+        badge.textContent = workflowUnlocked
+          ? `PRINTER QR: ${printer.stickerCode} • ${printer.id}`
+          : "READY TO SCAN PRINTER QR STICKER";
+      }
+
+      const newBtn = document.getElementById("phoneNewItemBtn");
+      const homeBtn = document.getElementById("phoneHomeBtn");
+      if (newBtn) newBtn.classList.toggle("hidden", !workflowUnlocked);
+      if (homeBtn) homeBtn.classList.toggle("hidden", !workflowUnlocked);
+
+      const titleEl = document.getElementById("phoneItemTitle");
+      if (titleEl) titleEl.textContent = printer.name;
+
+      const dimsEl = document.getElementById("phoneItemDims");
+      if (dimsEl) dimsEl.textContent = printer.dimensions;
+
+      const clientLockEl = document.getElementById("phoneSiteLockLabel");
+      if (clientLockEl) clientLockEl.textContent = `🏢 Client: ${client.name} — ${client.location}`;
+
+      const codeChip = document.getElementById("phoneItemCodeChip");
+      if (codeChip) codeChip.textContent = `${printer.id} • v${verNum}`;
+
+      const statusChip = document.getElementById("phoneStatusChip");
+      if (statusChip) {
+        statusChip.textContent = printer.handoverClean ? "🏁 Handed Over" : "✓ Active Service Spec";
+      }
+
+      const heroThumb = document.getElementById("phoneHeroThumb");
+      if (heroThumb) {
+        if (printer.imageUrl) {
+          heroThumb.innerHTML = `<img src="${printer.imageUrl}" alt="${printer.name}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.textContent='${printer.icon || "🖨️"}';" />`;
+        } else {
+          heroThumb.textContent = printer.icon || "🖨️";
+        }
+      }
+
+      const partsTitle = document.getElementById("phoneCardPartsTitle");
+      const partsSub = document.getElementById("phoneCardPartsSub");
+      if (partsTitle) {
+        partsTitle.textContent = "Maintenance Booking";
+      }
+      if (partsSub) {
+        partsSub.textContent = printer.handoverClean ? "Handover completed" : "Book service with media & voice";
+      }
+
+      const overviewBox = document.getElementById("mobileItemOverviewBox");
+      if (overviewBox) {
+        let mediaHtml = "";
+        if (printer.imageUrl) {
+          mediaHtml += `<img src="${printer.imageUrl}" alt="${printer.name}" style="width:100%;max-height:120px;object-fit:cover;border-radius:7px;margin-top:4px;" onerror="this.style.display='none';" />`;
+        }
+        if (printer.videoUrl) {
+          mediaHtml += `<video src="${printer.videoUrl}" controls style="width:100%;max-height:120px;border-radius:7px;margin-top:4px;"></video>`;
+        }
+        if (printer.audioUrl) {
+          mediaHtml += `<div style="margin-top:4px;font-size:10.5px;color:var(--primary-dark);font-weight:700;">🎙️ Voice maintenance note attached</div>`;
+        }
+        overviewBox.innerHTML = `
+          <div><strong>Printer ID:</strong> ${printer.id} • <strong>QR Sticker:</strong> ${printer.stickerCode}</div>
+          <div><strong>Client:</strong> ${client.name} (${client.location})</div>
+          <div><strong>Engine / Finish:</strong> ${printer.material}</div>
+          <div><strong>Tolerance:</strong> ${printer.tolerance || "Standard"}</div>
+          <div><strong>Maintenance Notes:</strong> ${printer.notes || "—"}</div>
+          ${mediaHtml}
+        `;
+      }
+
+      const pendingBadge = document.getElementById("mobilePendingCountBadge");
+      const auditListEl = document.getElementById("mobileAuditLogList");
+      if (auditListEl) {
+        if (printer.handoverClean) {
+          if (pendingBadge) {
+            pendingBadge.textContent = "Hidden";
+            pendingBadge.className = "badge badge-approved";
+          }
+          auditListEl.innerHTML = `<div style="font-size:10.5px;color:var(--slate-500);">Service logs archived after handover.</div>`;
+        } else {
+          const printerLogs = AUDIT_LOGS.filter(l => l.printerId === printer.id);
+          const pendingCount = printerLogs.filter(l => l.status !== "Approved").length;
+          if (pendingBadge) {
+            pendingBadge.textContent = `${pendingCount} Pending`;
+            pendingBadge.className = pendingCount > 0 ? "badge badge-pending" : "badge badge-approved";
+          }
+          auditListEl.innerHTML = printerLogs.length
+            ? printerLogs.map(l => `
+                <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:8px;padding:7px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <div style="min-width:0;">
+                    <strong>${l.target}</strong> • ${l.summary}
+                  </div>
+                  <span class="badge ${l.status === "Approved" ? "badge-approved" : "badge-pending"}">${l.status}</span>
+                </div>
+              `).join("")
+            : `<div style="font-size:10.5px;color:var(--slate-500);">No maintenance logs recorded yet.</div>`;
+        }
+      }
+
+      const qrBox = document.getElementById("phoneItemQrBox");
+      renderQrIntoElement(qrBox, `PURETRACE-PRINT|${printer.id}|${printer.stickerCode}`, 88);
+
+      const barcodeText = document.getElementById("phoneItemBarcodeText");
+      if (barcodeText) {
+        barcodeText.textContent = `*${printer.id}-${printer.stickerCode}*`;
+      }
+
+      renderSpec();
+      renderPartsScreen();
+      renderClientFeedbackLog();
+      renderCareScreen();
+      renderSpecApprovalView();
+      renderSiteReportView();
+      syncLanguageSelectors();
+    }
+
+    function renderSpec() {
+      const printer = getActivePrinter();
+      const client = getClientById(printer.clientId);
+
+      const specEl = document.getElementById("phoneSpecContent");
+      if (specEl) {
+        let mediaBlock = "";
+        if (printer.imageUrl) {
+          mediaBlock += `<img src="${printer.imageUrl}" alt="${printer.name}" style="width:100%;max-height:150px;object-fit:cover;border-radius:9px;margin-top:6px;" onerror="this.style.display='none';" />`;
+        }
+        if (printer.videoUrl) {
+          mediaBlock += `<video src="${printer.videoUrl}" controls style="width:100%;max-height:150px;border-radius:9px;margin-top:6px;"></video>`;
+        }
+        if (printer.audioUrl) {
+          mediaBlock += `<div style="margin-top:6px;padding:6px 8px;background:var(--primary-light);border-radius:8px;font-size:11px;font-weight:700;color:var(--primary-dark);">🎙️ Voice maintenance note attached</div>`;
+        }
+
+        specEl.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+            <strong style="font-size:13px;color:var(--primary-dark);">${printer.name}</strong>
+            <span class="badge badge-approved">${printer.id}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;font-size:11.5px;">
+            <div><strong>Client:</strong> ${client.name} (${client.location})</div>
+            <div><strong>Dimensions &amp; Resolution:</strong> ${printer.dimensions}</div>
+            <div><strong>Engine &amp; Finish:</strong> ${printer.material}</div>
+            <div><strong>Tolerance:</strong> ${printer.tolerance || "Standard"}</div>
+            <div><strong>Maintenance Notes:</strong> ${printer.notes || "—"}</div>
+            <div><strong>Client Care Rules:</strong> ${printer.careRules || "—"}</div>
+          </div>
+          ${mediaBlock}
+        `;
+      }
+    }
+
+    function renderPartsScreen() {
+      const printer = getActivePrinter();
+      const container = document.getElementById("phonePartsContent");
+      if (!container) return;
+
+      const bookings = MAINTENANCE_BOOKINGS.filter(b => b.printerId === printer.id);
+      const bookingsHtml = bookings.length
+        ? bookings.slice().reverse().map(b => {
+            let mediaHtml = "";
+            if (b.imageUrl) {
+              mediaHtml += `<img src="${b.imageUrl}" alt="Booking" style="width:100%;max-height:110px;object-fit:cover;border-radius:7px;margin-top:4px;" onerror="this.style.display='none';" />`;
+            }
+            if (b.videoUrl) {
+              mediaHtml += `<video src="${b.videoUrl}" controls style="width:100%;max-height:110px;border-radius:7px;margin-top:4px;"></video>`;
+            }
+            if (b.audioUrl) {
+              mediaHtml += `<div style="margin-top:4px;font-size:10.5px;font-weight:700;color:var(--primary-dark);">🎙️ Voice note attached</div>`;
+            }
+            return `
+              <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:9px;padding:8px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <strong>${b.serviceType}</strong>
+                  <span class="badge badge-approved">${b.status || "Scheduled"}</span>
+                </div>
+                <div style="font-size:10px;color:var(--slate-500);margin-top:2px;">
+                  ${b.preferredDate ? `Preferred: ${b.preferredDate.replace("T", " ")}` : "Preferred Date: Flexible / Optional"}
+                </div>
+                <div style="margin-top:4px;color:var(--slate-700);">${b.notes}</div>
+                ${mediaHtml}
+              </div>
+            `;
+          }).join("")
+        : `<div style="font-size:10.5px;color:var(--slate-500);">No maintenance bookings yet for ${printer.id}.</div>`;
+
+      container.innerHTML = `
+        <div class="card" style="padding:10px;font-size:11.5px;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="mini-label" style="margin:0;">📅 Scheduled Maintenance Bookings</span>
+            <span class="badge badge-approved">${bookings.length} Booked</span>
+          </div>
+          ${bookingsHtml}
+        </div>
+      `;
+    }
+
+    function renderClientFeedbackLog() {
+      const printer = getActivePrinter();
+      const badge = document.getElementById("clientFeedbackCountBadge");
+      const listEl = document.getElementById("clientFeedbackLogList");
+      if (!listEl) return;
+
+      if (printer.handoverClean) {
+        if (badge) badge.textContent = "Hidden";
+        listEl.innerHTML = `<div style="font-size:10.5px;color:var(--slate-500);">Logs hidden after handover.</div>`;
+        return;
+      }
+
+      const entries = CLIENT_FEEDBACK_LOGS.filter(f => f.printerId === printer.id);
+      if (badge) badge.textContent = `${entries.length} Entries`;
+
+      listEl.innerHTML = entries.length
+        ? entries.slice().reverse().map(f => {
+            let media = "";
+            if (f.imageUrl) {
+              media += `<img src="${f.imageUrl}" alt="Feedback" style="width:100%;max-height:110px;object-fit:cover;border-radius:7px;margin-top:4px;" onerror="this.style.display='none';" />`;
+            }
+            if (f.videoUrl) {
+              media += `<video src="${f.videoUrl}" controls style="width:100%;max-height:110px;border-radius:7px;margin-top:4px;"></video>`;
+            }
+            if (f.audioUrl) {
+              media += `<div style="margin-top:4px;font-size:10.5px;font-weight:700;color:var(--primary-dark);">🎙️ Voice feedback attached</div>`;
+            }
+            return `
+              <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:9px;padding:8px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;gap:6px;">
+                  <strong>${f.target}</strong>
+                  <span style="font-size:9.5px;color:var(--slate-500);">${f.timestamp}</span>
+                </div>
+                <div style="margin-top:3px;color:var(--slate-700);">${f.notes}</div>
+                ${media}
+              </div>
+            `;
+          }).join("")
+        : `<div style="font-size:10.5px;color:var(--slate-500);">No client feedback logged yet.</div>`;
+    }
+
+    function renderCareScreen() {
+      const printer = getActivePrinter();
+      const careEl = document.getElementById("phoneCareContent");
+      if (careEl) {
+        careEl.innerHTML = `
+          <strong style="color:var(--primary-dark);font-size:13px;display:block;margin-bottom:6px;">${printer.name} — Client Care Rules</strong>
+          <p style="color:var(--slate-700);margin-bottom:8px;">${printer.careRules || "Follow scheduled preventive maintenance and use approved media."}</p>
+          <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:9px;padding:8px;font-size:11px;color:var(--slate-600);">
+            <strong>Engine &amp; Supplies Spec:</strong> ${printer.material}
+          </div>
+        `;
+      }
+
+      const revListEl = document.getElementById("careRuleRevisionsList");
+      if (revListEl) {
+        const revisions = CARE_RULE_REVISIONS.filter(r => r.printerId === printer.id);
+        revListEl.innerHTML = revisions.length
+          ? revisions.slice().reverse().map(r => {
+              let media = "";
+              if (r.imageUrl) {
+                media += `<img src="${r.imageUrl}" alt="Care rule media" style="width:100%;max-height:110px;object-fit:cover;border-radius:7px;margin-top:4px;" onerror="this.style.display='none';" />`;
+              }
+              if (r.videoUrl) {
+                media += `<video src="${r.videoUrl}" controls style="width:100%;max-height:110px;border-radius:7px;margin-top:4px;"></video>`;
+              }
+              if (r.audioUrl) {
+                media += `<div style="margin-top:4px;font-size:10.5px;font-weight:700;color:var(--primary-dark);">🎙️ Voice note attached</div>`;
+              }
+              return `
+                <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:8px;padding:7px 8px;font-size:11px;">
+                  <div style="display:flex;justify-content:space-between;gap:6px;">
+                    <strong>+ Rule Update</strong>
+                    <span style="font-size:9.5px;color:var(--slate-500);">${r.timestamp}</span>
+                  </div>
+                  <div style="margin-top:3px;color:var(--slate-800);font-weight:600;">${r.ruleDelta}</div>
+                  ${r.notes ? `<div style="margin-top:2px;color:var(--slate-600);">Notes: ${r.notes}</div>` : ""}
+                  ${media}
+                </div>
+              `;
+            }).join("")
+          : `<div style="font-size:10.5px;color:var(--slate-500);">No incremental care rule revisions yet.</div>`;
+      }
+    }
+
+    function renderSpecApprovalView() {
+      const printer = getActivePrinter();
+      const alertEl = document.getElementById("milestoneStatusAlert");
+      const queueList = document.getElementById("mobileApprovalQueueList");
+      const queueCard = document.getElementById("mobileApprovalQueueCard");
+
+      if (alertEl) {
+        alertEl.innerHTML = printer.handoverClean
+          ? `<strong style="color:var(--emerald-dark);">✓ Handover Completed</strong><div style="margin-top:2px;color:var(--slate-600);">Printer maintenance handover is complete for ${printer.id}.</div>`
+          : `<strong style="color:var(--amber-dark);">Ready for Handover Sign-Off</strong><div style="margin-top:2px;color:var(--slate-600);">Review pending maintenance approvals below, then complete handover.</div>`;
+      }
+
+      if (queueCard) {
+        queueCard.classList.toggle("hidden", !!printer.handoverClean);
+      }
+
+      if (queueList && !printer.handoverClean) {
+        const items = AUDIT_LOGS.filter(l => l.printerId === printer.id);
+        queueList.innerHTML = items.length
+          ? items.map(item => `
+              <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:8px;padding:7px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;">
+                <div style="min-width:0;">
+                  <strong>${item.target}</strong> • ${item.summary}
+                </div>
+                <span class="badge ${item.status === "Approved" ? "badge-approved" : "badge-pending"}">${item.status}</span>
+              </div>
+            `).join("")
+          : `<div style="font-size:10.5px;color:var(--slate-500);">No approval items queued.</div>`;
+      }
+    }
+
+    function renderSiteReportView() {
+      const printer = getActivePrinter();
+      const client = getClientById(printer.clientId);
+      const clientPrinters = PRINTERS.filter(p => p.clientId === client.id);
+
+      const titleEl = document.getElementById("siteReportTitle");
+      const subEl = document.getElementById("siteReportSubtitle");
+      const statsEl = document.getElementById("siteReportStats");
+      const listEl = document.getElementById("siteReportList");
+
+      if (titleEl) titleEl.textContent = `Client: ${client.name}`;
+      if (subEl) subEl.textContent = `${client.location} • Contact: ${client.lead}`;
+
+      if (statsEl) {
+        const handedOverCount = clientPrinters.filter(p => p.handoverClean).length;
+        statsEl.innerHTML = `
+          <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:8px;padding:7px;font-size:11px;">
+            <span class="mini-label">Assigned Printers</span>
+            <strong>${clientPrinters.length}</strong>
+          </div>
+          <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:8px;padding:7px;font-size:11px;">
+            <span class="mini-label">Handed Over</span>
+            <strong>${handedOverCount}</strong>
+          </div>
+        `;
+      }
+
+      if (listEl) {
+        listEl.innerHTML = clientPrinters.map(p => `
+          <div style="background:var(--linen-50);border:1px solid var(--linen-200);border-radius:8px;padding:7px 8px;font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div>
+              <strong>${p.id}</strong> • ${p.name}
+              <div style="font-size:10px;color:var(--slate-500);">${p.dimensions}</div>
+            </div>
+            <span class="badge ${p.handoverClean ? "badge-approved" : "badge-pending"}">${p.handoverClean ? "Handed Over" : "In Service"}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    const ALL_PHONE_SCREENS = [
+      "phoneScreenScanner",
+      "phoneScreenHome",
+      "phoneScreenSpec",
+      "phoneScreenParts",
+      "phoneScreenSnag",
+      "phoneScreenCare",
+      "phoneScreenItemForm",
+      "phoneScreenSpecApproval",
+      "phoneScreenSiteReport"
+    ];
+
+    function openPhoneScreen(screenKey) {
+      if (!workflowUnlocked && screenKey !== "scanner" && screenKey !== "itemForm") {
+        screenKey = "scanner";
+      }
+
+      activePhoneScreen = screenKey;
+
+      const map = {
+        scanner: "phoneScreenScanner",
+        home: "phoneScreenHome",
+        spec: "phoneScreenSpec",
+        parts: "phoneScreenParts",
+        snag: "phoneScreenSnag",
+        care: "phoneScreenCare",
+        itemForm: "phoneScreenItemForm",
+        specApproval: "phoneScreenSpecApproval",
+        siteReport: "phoneScreenSiteReport"
+      };
+
+      const targetId = map[screenKey] || "phoneScreenHome";
+      ALL_PHONE_SCREENS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", id !== targetId);
+      });
+
+      if (screenKey === "snag") {
+        renderClientFeedbackLog();
+      }
+    }
+
+    function unlockMainWorkflow() {
+      workflowUnlocked = true;
+      const newBtn = document.getElementById("phoneNewItemBtn");
+      const homeBtn = document.getElementById("phoneHomeBtn");
+      if (newBtn) newBtn.classList.remove("hidden");
+      if (homeBtn) homeBtn.classList.remove("hidden");
+    }
+
+    function populateClientSelect(selectedClientId) {
+      const sel = document.getElementById("itemSiteSelect");
+      if (!sel) return;
+      sel.innerHTML = CLIENTS.map(c => `<option value="${c.id}" ${c.id === selectedClientId ? "selected" : ""}>${c.name} (${c.location})</option>`).join("");
+    }
+
+    function resetClientOtpState() {
+      clientGeneratedOtp = null;
+      clientOtpVerified = false;
+      const codeInput = document.getElementById("siteOtpCodeInput");
+      const msgEl = document.getElementById("siteOtpStatusMsg");
+      if (codeInput) codeInput.value = "";
+      if (msgEl) {
+        msgEl.textContent = "Enter mobile number and verify OTP before saving client.";
+        msgEl.style.color = "var(--amber-dark)";
+      }
+    }
+
+    function resetPrinterOtpState() {
+      printerGeneratedOtp = null;
+      printerOtpVerified = false;
+      const codeInput = document.getElementById("itemOtpCodeInput");
+      const msgEl = document.getElementById("itemOtpStatusMsg");
+      if (codeInput) codeInput.value = "";
+      if (msgEl) {
+        msgEl.textContent = "Enter mobile number and verify OTP before saving printer.";
+        msgEl.style.color = "var(--amber-dark)";
+      }
+    }
+
+    function openItemModal(printerToEdit, blankStickerCode) {
+      editingPrinterId = printerToEdit ? printerToEdit.id : null;
+      pendingBlankStickerCode = blankStickerCode || null;
+      printerRecordedAudioUrl = printerToEdit && printerToEdit.audioUrl ? printerToEdit.audioUrl : "";
+
+      const titleEl = document.getElementById("itemModalTitle");
+      const subLabelEl = document.getElementById("itemModalSubLabel");
+      const clientGroup = document.getElementById("itemSiteFieldGroup");
+      const inlineClientBox = document.getElementById("inlineNewSiteBox");
+      const itemFieldsWrapper = document.getElementById("itemFieldsWrapper");
+
+      if (inlineClientBox) inlineClientBox.classList.add("hidden");
+      if (itemFieldsWrapper) itemFieldsWrapper.classList.remove("hidden");
+      resetPrinterOtpState();
+
+      if (printerToEdit) {
+        if (titleEl) titleEl.textContent = `Edit ${printerToEdit.id}`;
+        if (subLabelEl) subLabelEl.textContent = `Update printer spec (v${(printerToEdit.versions ? printerToEdit.versions.length : 1) + 1}) with OTP verification`;
+        if (clientGroup) clientGroup.classList.add("hidden");
+
+        document.getElementById("itemCodeInput").value = printerToEdit.id;
+        document.getElementById("itemCodeInput").disabled = true;
+        document.getElementById("itemNameInput").value = printerToEdit.name || "";
+        document.getElementById("itemDimsInput").value = printerToEdit.dimensions || "";
+        document.getElementById("itemMaterialInput").value = printerToEdit.material || "";
+        document.getElementById("itemToleranceInput").value = printerToEdit.tolerance || "";
+        document.getElementById("itemIconInput").value = printerToEdit.icon || "🖨️";
+        document.getElementById("itemNotesInput").value = printerToEdit.notes || "";
+        document.getElementById("itemCareInput").value = printerToEdit.careRules || "";
+      } else {
+        if (titleEl) titleEl.textContent = "Register Printer";
+        if (subLabelEl) {
+          subLabelEl.textContent = blankStickerCode
+            ? `Linking to Pre-Printed Printer QR Sticker: ${blankStickerCode}`
+            : "OTP-Verified Printer Registration";
+        }
+        if (clientGroup) clientGroup.classList.remove("hidden");
+        populateClientSelect(activeClientId);
+
+        document.getElementById("itemCodeInput").disabled = false;
+        document.getElementById("itemCodeInput").value = "";
+        document.getElementById("itemNameInput").value = "";
+        document.getElementById("itemDimsInput").value = "";
+        document.getElementById("itemMaterialInput").value = "";
+        document.getElementById("itemToleranceInput").value = "±0.05 mm";
+        document.getElementById("itemIconInput").value = "🖨️";
+        document.getElementById("itemNotesInput").value = "";
+        document.getElementById("itemCareInput").value = "Use clean dry lint-free media; run scheduled fuser and printhead maintenance.";
+      }
+
+      const voiceStatus = document.getElementById("itemVoiceRecordStatus");
+      const voicePlayer = document.getElementById("itemVoicePreviewPlayer");
+      if (voiceStatus) voiceStatus.textContent = printerRecordedAudioUrl ? "✓ Voice note attached" : "No voice note recorded";
+      if (voicePlayer) voicePlayer.classList.add("hidden");
+
+      openPhoneScreen("itemForm");
+    }
+
+    function evaluateScannedSticker(code, targetResultBox) {
+      if (!targetResultBox) return;
+      const cleanCode = String(code || "").trim().toUpperCase();
+      const sticker = STICKERS.find(s => s.code === cleanCode) || { code: cleanCode, printerId: null };
+      targetResultBox.classList.remove("hidden");
+
+      if (sticker.printerId) {
+        const printer = PRINTERS.find(p => p.id === sticker.printerId);
+        if (printer) {
+          activeClientId = printer.clientId;
+          activePrinterId = printer.id;
+          renderAll();
+          targetResultBox.innerHTML = `
+            <strong style="color:var(--emerald-dark); font-size:12px;">✓ Existing Printer Linked: ${cleanCode} → ${printer.id}</strong>
+            <p style="font-size:11px; margin:4px 0 8px;">Loaded latest approved maintenance view for <strong>${printer.name}</strong>.</p>
+            <button type="button" class="btn-primary" data-proceed-item style="width:100%;">Open Printer View →</button>
+          `;
+          targetResultBox.querySelector("[data-proceed-item]").addEventListener("click", () => {
+            if (demoRunning && !suppressManualPause) stopAutoDemo("Paused for manual printer inspection");
+            unlockMainWorkflow();
+            openPhoneScreen("home");
+          });
+          return;
+        }
+      }
+
+      targetResultBox.innerHTML = `
+        <strong style="color:var(--amber-dark); font-size:12px;">🏷️ Blank Printer QR Code Ready (${cleanCode})</strong>
+        <p style="font-size:11px; margin:4px 0 8px;">No printer is linked to this QR code yet. Link a printer &amp; client (OTP verified) inside this mobile window.</p>
+        <button type="button" class="btn-primary" data-step2-add-item style="width:100%;">Link Printer &amp; Client (OTP) →</button>
+      `;
+      targetResultBox.querySelector("[data-step2-add-item]").addEventListener("click", () => {
+        if (demoRunning && !suppressManualPause) stopAutoDemo("Paused to link new printer & client");
+        openItemModal(null, cleanCode);
+      });
+    }
+
+    function executeDemoStep(index) {
+      demoStepIndex = index % DEMO_STEPS.length;
+      updateDemoHud();
+      suppressManualPause = true;
+      try {
+        DEMO_STEPS[demoStepIndex].run();
+      } finally {
+        suppressManualPause = false;
+      }
+    }
+
+    function stopAutoDemo(reasonText) {
+      demoRunning = false;
+      if (demoTimerId) {
+        clearTimeout(demoTimerId);
+        demoTimerId = null;
+      }
+      updateDemoHud();
+      const stepTextEl = document.getElementById("demoStepText");
+      if (stepTextEl && reasonText) {
+        stepTextEl.textContent = reasonText;
+      }
+    }
+
+    function scheduleNextDemoStep() {
+      if (demoTimerId) {
+        clearTimeout(demoTimerId);
+        demoTimerId = null;
+      }
+      if (!demoRunning) return;
+      demoTimerId = setTimeout(() => {
+        if (!demoRunning) return;
+        const nextIdx = (demoStepIndex + 1) % DEMO_STEPS.length;
+        executeDemoStep(nextIdx);
+        scheduleNextDemoStep();
+      }, 2800);
+    }
+
+    function startAutoDemo(fromStart = false) {
+      if (demoTimerId) {
+        clearTimeout(demoTimerId);
+        demoTimerId = null;
+      }
+      demoRunning = true;
+      if (fromStart) {
+        demoStepIndex = 0;
+        executeDemoStep(0);
+      } else {
+        updateDemoHud();
+      }
+      scheduleNextDemoStep();
+    }
+
+    function resetDemoPortal() {
+      if (demoTimerId) {
+        clearTimeout(demoTimerId);
+        demoTimerId = null;
+      }
+      suppressManualPause = true;
+      try {
+        activeClientId = "CLI-01";
+        activePrinterId = "PRT-101";
+        workflowUnlocked = false;
+        activePhoneScreen = "scanner";
+        editingPrinterId = null;
+        pendingBlankStickerCode = null;
+
+        const resBox = document.getElementById("landingScanResultBox");
+        if (resBox) {
+          resBox.classList.add("hidden");
+          resBox.innerHTML = "";
+        }
+        const winLabel = document.getElementById("landingWindowLabel");
+        if (winLabel) winLabel.textContent = "Ready to Scan Printer QR";
+
+        renderAll();
+        openPhoneScreen("scanner");
+      } finally {
+        suppressManualPause = false;
+      }
+      startAutoDemo(true);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const safeOn = (id, eventName, handler) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(eventName, handler);
+      };
+
+      syncLanguageSelectors();
+      document.querySelectorAll("[data-lang-select]").forEach(sel => {
+        sel.addEventListener("change", () => {
+          if (demoRunning && !suppressManualPause) stopAutoDemo("Paused for manual language selection");
+          currentLang = sel.value || "en";
+          syncLanguageSelectors();
+          renderAll();
+        });
+      });
+
+      /* DEMO CONTROLLER BUTTONS & MANUAL INTERACTION PAUSE */
+      safeOn("demoToggleBtn", "click", () => {
+        if (demoRunning) {
+          stopAutoDemo("Demo paused by user — explore freely");
+        } else {
+          startAutoDemo(false);
+        }
+      });
+
+      safeOn("demoResetBtn", "click", () => {
+        resetDemoPortal();
+      });
+
+      const scrollBody = document.querySelector(".phone-scroll-body");
+      if (scrollBody) {
+        scrollBody.addEventListener("pointerdown", e => {
+          if (!demoRunning || suppressManualPause) return;
+          if (e.target && e.target.closest("#demoToggleBtn, #demoResetBtn")) return;
+          stopAutoDemo("Paused for manual interaction — click ▶ Demo to resume");
+        });
+      }
+
+      const winLabel = document.getElementById("landingWindowLabel");
+
+      safeOn("landingScanBtn", "click", () => {
+        if (demoRunning && !suppressManualPause) stopAutoDemo("Paused for manual QR scan");
+        const selectEl = document.getElementById("landingStickerSelect");
+        const code = selectEl ? selectEl.value : "STK-007";
+        if (winLabel) winLabel.textContent = `Detected: ${code}`;
+        evaluateScannedSticker(code, document.getElementById("landingScanResultBox"));
+      });
+
+      safeOn("phoneHomeBtn", "click", () => {
+        if (demoRunning && !suppressManualPause) stopAutoDemo("Paused by user navigation");
+        const resBox = document.getElementById("landingScanResultBox");
+        if (resBox) resBox.classList.add("hidden");
+        openPhoneScreen("scanner");
+      });
+
+      safeOn("phoneNewItemBtn", "click", () => {
+        if (demoRunning && !suppressManualPause) stopAutoDemo("Paused to register printer");
+        openItemModal(null, null);
+      });
+
+      safeOn("phoneEditItemBtn", "click", () => {
+        if (demoRunning && !suppressManualPause) stopAutoDemo("Paused to edit printer details");
+        openItemModal(getActivePrinter(), null);
+      });
+
+      document.querySelectorAll("[data-phone-nav]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (demoRunning && !suppressManualPause) stopAutoDemo("Paused by user navigation");
+          const key = btn.getAttribute("data-phone-nav");
+          openPhoneScreen(key);
+        });
+      });
+
+      document.querySelectorAll("[data-phone-back]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (demoRunning && !suppressManualPause) stopAutoDemo("Paused by user navigation");
+          openPhoneScreen("home");
+        });
+      });
+
+      safeOn("openSpecApprovalFromMobileBtn", "click", () => {
+        if (demoRunning && !suppressManualPause) stopAutoDemo("Paused to review approvals");
+        openPhoneScreen("specApproval");
+      });
+
+      safeOn("openSiteReportFromMobileBtn", "click", () => {
+        if (demoRunning && !suppressManualPause) stopAutoDemo("Paused to view client report");
+        openPhoneScreen("siteReport");
+      });
+
+      safeOn("closeItemModalBtn", "click", () => {
+        if (demoRunning && !suppressManualPause) stopAutoDemo("Paused by user navigation");
+        openPhoneScreen(workflowUnlocked ? "home" : "scanner");
+      });
+
+      /* INLINE NEW CLIENT WORKFLOW (STANDALONE FROM PRINTER CREATION + OTP) */
+      safeOn("toggleInlineNewSiteBtn", "click", () => {
+        if (demoRunning && !suppressManualPause) stopAutoDemo("Paused to add new client");
+        const box = document.getElementById("inlineNewSiteBox");
+        const wrapper = document.getElementById("itemFieldsWrapper");
+        resetClientOtpState();
+        if (box) box.classList.remove("hidden");
+        if (wrapper) wrapper.classList.add("hidden");
+      });
+
+      safeOn("cancelInlineNewSiteBtn", "click", () => {
+        const box = document.getElementById("inlineNewSiteBox");
+        const wrapper = document.getElementById("itemFieldsWrapper");
+        if (box) box.classList.add("hidden");
+        if (wrapper) wrapper.classList.remove("hidden");
+      });
+
+      safeOn("captureSiteGeoBtn", "click", () => {
+        const geoInput = document.getElementById("newSiteGeoInput");
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            pos => {
+              if (geoInput) geoInput.value = `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+            },
+            () => {
+              if (geoInput) geoInput.value = "9.9312, 76.2673";
+            }
+          );
+        } else if (geoInput) {
+          geoInput.value = "9.9312, 76.2673";
+        }
+      });
+
+      setupVoiceRecorder("siteRecordVoiceBtn", "siteVoiceRecordStatus", "siteVoicePreviewPlayer", url => {
+        clientRecordedAudioUrl = url;
+      });
+
+      safeOn("siteSendOtpBtn", "click", () => {
+        const phoneInput = document.getElementById("siteOtpPhoneInput");
+        const phoneVal = phoneInput ? (phoneInput.value || "").trim() : "";
+        const msgEl = document.getElementById("siteOtpStatusMsg");
+        if (!phoneVal) {
+          if (msgEl) {
+            msgEl.textContent = "Please enter a mobile number first.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+        clientGeneratedOtp = String(Math.floor(1000 + Math.random() * 9000));
+        clientOtpVerified = false;
+        if (msgEl) {
+          msgEl.textContent = `OTP sent to ${phoneVal}: ${clientGeneratedOtp}`;
+          msgEl.style.color = "var(--primary-dark)";
+        }
+      });
+
+      safeOn("siteVerifyOtpBtn", "click", () => {
+        const codeInput = document.getElementById("siteOtpCodeInput");
+        const entered = codeInput ? (codeInput.value || "").trim() : "";
+        const msgEl = document.getElementById("siteOtpStatusMsg");
+        if (!clientGeneratedOtp) {
+          if (msgEl) {
+            msgEl.textContent = "Click Send OTP first.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+        if (entered === clientGeneratedOtp || entered === "1234") {
+          clientOtpVerified = true;
+          if (msgEl) {
+            msgEl.textContent = "✓ Client OTP verified! You can save the client.";
+            msgEl.style.color = "var(--emerald-dark)";
+          }
+        } else {
+          clientOtpVerified = false;
+          if (msgEl) {
+            msgEl.textContent = "Invalid OTP code. Try again.";
+            msgEl.style.color = "var(--red)";
+          }
+        }
+      });
+
+      safeOn("saveInlineNewSiteBtn", "click", async () => {
+        const nameInput = document.getElementById("newSiteNameInput");
+        const clientInput = document.getElementById("newSiteClientInput");
+        const leadInput = document.getElementById("newSiteLeadInput");
+        const locInput = document.getElementById("newSiteLocationInput");
+        const geoInput = document.getElementById("newSiteGeoInput");
+        const photoInput = document.getElementById("newSitePhotoInput");
+        const videoInput = document.getElementById("newSiteVideoInput");
+        const audioInput = document.getElementById("newSiteAudioInput");
+
+        const nameVal = nameInput ? (nameInput.value || "").trim() : "";
+        const clientVal = clientInput ? ((clientInput.value || "").trim() || nameVal) : nameVal;
+        const leadVal = leadInput ? ((leadInput.value || "").trim() || "Client IT Lead") : "Client IT Lead";
+        const locVal = locInput ? ((locInput.value || "").trim() || "Client Office") : "Client Office";
+        const geoVal = geoInput ? (geoInput.value || "").trim() : "";
+        const msgEl = document.getElementById("siteOtpStatusMsg");
+
+        if (!nameVal) {
+          if (msgEl) {
+            msgEl.textContent = "Enter Client Name before saving.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+
+        if (!clientOtpVerified) {
+          if (msgEl) {
+            msgEl.textContent = "Please verify Mobile OTP before creating the client.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+
+        const photoFile = photoInput && photoInput.files ? photoInput.files[0] : null;
+        const videoFile = videoInput && videoInput.files ? videoInput.files[0] : null;
+        const audioFile = audioInput && audioInput.files ? audioInput.files[0] : null;
+
+        const photoUrl = photoFile ? await readFileAsDataUrl(photoFile) : "";
+        const videoUrl = videoFile ? await readFileAsDataUrl(videoFile) : "";
+        const audioUrl = audioFile ? await readFileAsDataUrl(audioFile) : clientRecordedAudioUrl;
+
+        const newClientId = `CLI-0${CLIENTS.length + 1}`;
+        CLIENTS.push({
+          id: newClientId,
+          name: nameVal,
+          client: clientVal,
+          lead: leadVal,
+          location: locVal,
+          geo: geoVal,
+          photoUrl,
+          videoUrl,
+          audioUrl
+        });
+
+        activeClientId = newClientId;
+        populateClientSelect(newClientId);
+
+        if (nameInput) nameInput.value = "";
+        if (clientInput) clientInput.value = "";
+        if (leadInput) leadInput.value = "";
+        if (locInput) locInput.value = "";
+        if (geoInput) geoInput.value = "";
+        clientRecordedAudioUrl = "";
+        resetClientOtpState();
+
+        const box = document.getElementById("inlineNewSiteBox");
+        const wrapper = document.getElementById("itemFieldsWrapper");
+        if (box) box.classList.add("hidden");
+        if (wrapper) wrapper.classList.remove("hidden");
+
+        renderAll();
+      });
+
+      /* PRINTER OTP & FORM SUBMISSION */
+      setupVoiceRecorder("itemRecordVoiceBtn", "itemVoiceRecordStatus", "itemVoicePreviewPlayer", url => {
+        printerRecordedAudioUrl = url;
+      });
+
+      safeOn("itemAudioFileInput", "change", async e => {
+        const file = e.target && e.target.files ? e.target.files[0] : null;
+        if (!file) return;
+        const dataUrl = await readFileAsDataUrl(file);
+        printerRecordedAudioUrl = dataUrl;
+        const player = document.getElementById("itemVoicePreviewPlayer");
+        const status = document.getElementById("itemVoiceRecordStatus");
+        if (player) {
+          player.src = dataUrl;
+          player.classList.remove("hidden");
+        }
+        if (status) status.textContent = `✓ Attached: ${file.name}`;
+      });
+
+      safeOn("itemSendOtpBtn", "click", () => {
+        const phoneInput = document.getElementById("itemOtpPhoneInput");
+        const phoneVal = phoneInput ? (phoneInput.value || "").trim() : "";
+        const msgEl = document.getElementById("itemOtpStatusMsg");
+        if (!phoneVal) {
+          if (msgEl) {
+            msgEl.textContent = "Please enter a mobile number first.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+        printerGeneratedOtp = String(Math.floor(1000 + Math.random() * 9000));
+        printerOtpVerified = false;
+        if (msgEl) {
+          msgEl.textContent = `OTP sent to ${phoneVal}: ${printerGeneratedOtp}`;
+          msgEl.style.color = "var(--primary-dark)";
+        }
+      });
+
+      safeOn("itemVerifyOtpBtn", "click", () => {
+        const codeInput = document.getElementById("itemOtpCodeInput");
+        const entered = codeInput ? (codeInput.value || "").trim() : "";
+        const msgEl = document.getElementById("itemOtpStatusMsg");
+        if (!printerGeneratedOtp) {
+          if (msgEl) {
+            msgEl.textContent = "Click Send OTP first.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+        if (entered === printerGeneratedOtp || entered === "1234") {
+          printerOtpVerified = true;
+          if (msgEl) {
+            msgEl.textContent = "✓ OTP verified! Ready to save printer.";
+            msgEl.style.color = "var(--emerald-dark)";
+          }
+        } else {
+          printerOtpVerified = false;
+          if (msgEl) {
+            msgEl.textContent = "Invalid OTP code. Try again.";
+            msgEl.style.color = "var(--red)";
+          }
+        }
+      });
+
+      safeOn("itemModalForm", "submit", async e => {
+        e.preventDefault();
+        const msgEl = document.getElementById("itemOtpStatusMsg");
+
+        if (!printerOtpVerified) {
+          if (msgEl) {
+            msgEl.textContent = "Please verify Mobile OTP before saving the printer.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+
+        const codeInput = document.getElementById("itemCodeInput");
+        const nameInput = document.getElementById("itemNameInput");
+        const dimsInput = document.getElementById("itemDimsInput");
+        const matInput = document.getElementById("itemMaterialInput");
+        const tolInput = document.getElementById("itemToleranceInput");
+        const iconInput = document.getElementById("itemIconInput");
+        const notesInput = document.getElementById("itemNotesInput");
+        const careInput = document.getElementById("itemCareInput");
+        const siteSelect = document.getElementById("itemSiteSelect");
+        const photoInput = document.getElementById("itemPhotoInput");
+        const videoInput = document.getElementById("itemVideoInput");
+
+        const codeVal = codeInput ? (codeInput.value || "").trim().toUpperCase() : "";
+        const nameVal = nameInput ? ((nameInput.value || "").trim() || "Enterprise Workgroup Printer") : "Enterprise Workgroup Printer";
+        const dimsVal = dimsInput ? ((dimsInput.value || "").trim() || "920 × 680 × 780 mm • 1200 DPI") : "920 × 680 × 780 mm • 1200 DPI";
+        const matVal = matInput ? ((matInput.value || "").trim() || "CMYK Toner + Precision Fuser") : "CMYK Toner + Precision Fuser";
+        const tolVal = tolInput ? ((tolInput.value || "").trim() || "±0.05 mm") : "±0.05 mm";
+        const iconVal = iconInput ? (iconInput.value || "🖨️") : "🖨️";
+        const notesVal = notesInput ? (notesInput.value || "").trim() : "";
+        const careVal = careInput ? (careInput.value || "").trim() : "";
+        const selectedClientId = siteSelect ? (siteSelect.value || activeClientId) : activeClientId;
+
+        const photoFile = photoInput && photoInput.files ? photoInput.files[0] : null;
+        const videoFile = videoInput && videoInput.files ? videoInput.files[0] : null;
+
+        if (editingPrinterId) {
+          const existing = PRINTERS.find(p => p.id === editingPrinterId);
+          if (existing) {
+            existing.name = nameVal;
+            existing.dimensions = dimsVal;
+            existing.material = matVal;
+            existing.tolerance = tolVal;
+            existing.icon = iconVal;
+            existing.notes = notesVal;
+            existing.careRules = careVal;
+            if (photoFile) existing.imageUrl = await readFileAsDataUrl(photoFile);
+            if (videoFile) existing.videoUrl = await readFileAsDataUrl(videoFile);
+            if (printerRecordedAudioUrl) existing.audioUrl = printerRecordedAudioUrl;
+
+            const nextVer = (existing.versions ? existing.versions.length : 1) + 1;
+            existing.versions = existing.versions || [];
+            existing.versions.push({
+              version: nextVer,
+              timestamp: "OTP Revised",
+              name: existing.name,
+              dimensions: existing.dimensions,
+              material: existing.material,
+              tolerance: existing.tolerance,
+              notes: existing.notes,
+              careRules: existing.careRules,
+              imageUrl: existing.imageUrl,
+              videoUrl: existing.videoUrl,
+              audioUrl: existing.audioUrl
+            });
+
+            AUDIT_LOGS.push({
+              id: `LOG-${Math.floor(100 + Math.random() * 900)}`,
+              printerId: existing.id,
+              category: "Printer Spec",
+              target: existing.id,
+              summary: `Updated spec to v${nextVer} (${nameVal})`,
+              status: "Approved"
+            });
+
+            activePrinterId = existing.id;
+            activeClientId = existing.clientId;
+          }
+        } else {
+          const finalId = codeVal || `PRT-${Math.floor(300 + Math.random() * 699)}`;
+          const stickerToBind = pendingBlankStickerCode || `STK-${Math.floor(500 + Math.random() * 499)}`;
+          const imageUrl = photoFile ? await readFileAsDataUrl(photoFile) : "";
+          const videoUrl = videoFile ? await readFileAsDataUrl(videoFile) : "";
+
+          const newPrinter = {
+            id: finalId,
+            clientId: selectedClientId,
+            stickerCode: stickerToBind,
+            icon: iconVal,
+            name: nameVal,
+            dimensions: dimsVal,
+            material: matVal,
+            tolerance: tolVal,
+            notes: notesVal,
+            careRules: careVal,
+            imageUrl,
+            videoUrl,
+            audioUrl: printerRecordedAudioUrl,
+            handoverClean: false,
+            versions: [
+              {
+                version: 1,
+                timestamp: "Initial OTP Created",
+                name: nameVal,
+                dimensions: dimsVal,
+                material: matVal,
+                tolerance: tolVal,
+                notes: notesVal,
+                careRules: careVal,
+                imageUrl,
+                videoUrl,
+                audioUrl: printerRecordedAudioUrl
+              }
+            ]
+          };
+
+          PRINTERS.push(newPrinter);
+
+          const existingSticker = STICKERS.find(s => s.code === stickerToBind);
+          if (existingSticker) {
+            existingSticker.printerId = finalId;
+          } else {
+            STICKERS.push({ code: stickerToBind, printerId: finalId });
+          }
+
+          AUDIT_LOGS.push({
+            id: `LOG-${Math.floor(100 + Math.random() * 900)}`,
+            printerId: finalId,
+            category: "Registration",
+            target: finalId,
+            summary: `Registered printer ${finalId} & bound QR sticker ${stickerToBind}`,
+            status: "Approved"
+          });
+
+          activePrinterId = finalId;
+          activeClientId = selectedClientId;
+          pendingBlankStickerCode = null;
+        }
+
+        unlockMainWorkflow();
+        renderAll();
+        openPhoneScreen("home");
+      });
+
+      /* CLIENT FEEDBACK FORM (IMAGE, VIDEO, VOICE & NOTES + SEPARATE LOG) */
+      setupVoiceRecorder("feedbackRecordVoiceBtn", "feedbackVoiceRecordStatus", "feedbackVoicePreviewPlayer", url => {
+        feedbackRecordedAudioUrl = url;
+      });
+
+      setupVoiceRecorder("bookingRecordVoiceBtn", "bookingVoiceRecordStatus", "bookingVoicePreviewPlayer", url => {
+        bookingRecordedAudioUrl = url;
+      });
+
+      safeOn("bookingAudioInput", "change", async e => {
+        const file = e.target && e.target.files ? e.target.files[0] : null;
+        if (!file) return;
+        const dataUrl = await readFileAsDataUrl(file);
+        bookingRecordedAudioUrl = dataUrl;
+        const player = document.getElementById("bookingVoicePreviewPlayer");
+        const status = document.getElementById("bookingVoiceRecordStatus");
+        if (player) {
+          player.src = dataUrl;
+          player.classList.remove("hidden");
+        }
+        if (status) status.textContent = `✓ Attached: ${file.name}`;
+      });
+
+      safeOn("maintenanceBookingForm", "submit", async e => {
+        e.preventDefault();
+        const printer = getActivePrinter();
+        const typeInput = document.getElementById("bookingServiceTypeInput");
+        const dateInput = document.getElementById("bookingPreferredDateInput");
+        const photoInput = document.getElementById("bookingPhotoInput");
+        const videoInput = document.getElementById("bookingVideoInput");
+        const notesInput = document.getElementById("bookingNotesInput");
+        const formEl = document.getElementById("maintenanceBookingForm");
+
+        const serviceType = typeInput ? (typeInput.value || "Preventive Maintenance") : "Preventive Maintenance";
+        const preferredDate = dateInput ? (dateInput.value || "") : "";
+        const notesVal = notesInput ? (notesInput.value || "").trim() : "";
+        if (!notesVal) return;
+
+        const photoFile = photoInput && photoInput.files ? photoInput.files[0] : null;
+        const videoFile = videoInput && videoInput.files ? videoInput.files[0] : null;
+        const imageUrl = photoFile ? await readFileAsDataUrl(photoFile) : "";
+        const videoUrl = videoFile ? await readFileAsDataUrl(videoFile) : "";
+
+        MAINTENANCE_BOOKINGS.push({
+          id: `BK-${Math.floor(100 + Math.random() * 900)}`,
+          printerId: printer.id,
+          serviceType,
+          preferredDate,
+          notes: notesVal,
+          imageUrl,
+          videoUrl,
+          audioUrl: bookingRecordedAudioUrl,
+          status: "Scheduled"
+        });
+
+        AUDIT_LOGS.push({
+          id: `LOG-${Math.floor(100 + Math.random() * 900)}`,
+          printerId: printer.id,
+          category: "Maintenance Booking",
+          target: printer.id,
+          summary: `${serviceType}: ${notesVal}`,
+          status: "Pending"
+        });
+
+        if (formEl) formEl.reset();
+        bookingRecordedAudioUrl = "";
+        const statusEl = document.getElementById("bookingVoiceRecordStatus");
+        const playerEl = document.getElementById("bookingVoicePreviewPlayer");
+        if (statusEl) statusEl.textContent = "No voice note recorded";
+        if (playerEl) playerEl.classList.add("hidden");
+
+        renderAll();
+      });
+
+      /* INCREMENTAL CLIENT CARE RULES WITH OTP, MEDIA & NOTES */
+      safeOn("toggleCareRuleEditBtn", "click", () => {
+        if (demoRunning && !suppressManualPause) stopAutoDemo("Paused to edit client care rules");
+        const formEl = document.getElementById("careRuleIncrementalForm");
+        if (formEl) {
+          formEl.classList.toggle("hidden");
+        }
+      });
+
+      setupVoiceRecorder("careRuleRecordVoiceBtn", "careRuleVoiceRecordStatus", "careRuleVoicePreviewPlayer", url => {
+        careRuleRecordedAudioUrl = url;
+      });
+
+      safeOn("careRuleAudioInput", "change", async e => {
+        const file = e.target && e.target.files ? e.target.files[0] : null;
+        if (!file) return;
+        const dataUrl = await readFileAsDataUrl(file);
+        careRuleRecordedAudioUrl = dataUrl;
+        const player = document.getElementById("careRuleVoicePreviewPlayer");
+        const status = document.getElementById("careRuleVoiceRecordStatus");
+        if (player) {
+          player.src = dataUrl;
+          player.classList.remove("hidden");
+        }
+        if (status) status.textContent = `✓ Attached: ${file.name}`;
+      });
+
+      safeOn("careSendOtpBtn", "click", () => {
+        const phoneInput = document.getElementById("careOtpPhoneInput");
+        const phoneVal = phoneInput ? (phoneInput.value || "").trim() : "";
+        const msgEl = document.getElementById("careOtpStatusMsg");
+        if (!phoneVal) {
+          if (msgEl) {
+            msgEl.textContent = "Please enter a mobile number first.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+        careRuleGeneratedOtp = String(Math.floor(1000 + Math.random() * 9000));
+        careRuleOtpVerified = false;
+        if (msgEl) {
+          msgEl.textContent = `OTP sent to ${phoneVal}: ${careRuleGeneratedOtp}`;
+          msgEl.style.color = "var(--primary-dark)";
+        }
+      });
+
+      safeOn("careVerifyOtpBtn", "click", () => {
+        const codeInput = document.getElementById("careOtpCodeInput");
+        const entered = codeInput ? (codeInput.value || "").trim() : "";
+        const msgEl = document.getElementById("careOtpStatusMsg");
+        if (!careRuleGeneratedOtp) {
+          if (msgEl) {
+            msgEl.textContent = "Click Send OTP first.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+        if (entered === careRuleGeneratedOtp || entered === "1234") {
+          careRuleOtpVerified = true;
+          if (msgEl) {
+            msgEl.textContent = "✓ OTP verified! Ready to save incremental care rule.";
+            msgEl.style.color = "var(--emerald-dark)";
+          }
+        } else {
+          careRuleOtpVerified = false;
+          if (msgEl) {
+            msgEl.textContent = "Invalid OTP code. Try again.";
+            msgEl.style.color = "var(--red)";
+          }
+        }
+      });
+
+      safeOn("careRuleIncrementalForm", "submit", async e => {
+        e.preventDefault();
+        const msgEl = document.getElementById("careOtpStatusMsg");
+        if (!careRuleOtpVerified) {
+          if (msgEl) {
+            msgEl.textContent = "Please verify OTP before saving incremental care rule.";
+            msgEl.style.color = "var(--red)";
+          }
+          return;
+        }
+
+        const printer = getActivePrinter();
+        const ruleInput = document.getElementById("careRuleIncrementalInput");
+        const notesInput = document.getElementById("careRuleNotesInput");
+        const photoInput = document.getElementById("careRulePhotoInput");
+        const videoInput = document.getElementById("careRuleVideoInput");
+        const formEl = document.getElementById("careRuleIncrementalForm");
+
+        const ruleDelta = ruleInput ? (ruleInput.value || "").trim() : "";
+        const notesVal = notesInput ? (notesInput.value || "").trim() : "";
+        if (!ruleDelta) return;
+
+        const photoFile = photoInput && photoInput.files ? photoInput.files[0] : null;
+        const videoFile = videoInput && videoInput.files ? videoInput.files[0] : null;
+        const imageUrl = photoFile ? await readFileAsDataUrl(photoFile) : "";
+        const videoUrl = videoFile ? await readFileAsDataUrl(videoFile) : "";
+
+        printer.careRules = printer.careRules
+          ? `${printer.careRules} • ${ruleDelta}`
+          : ruleDelta;
+
+        CARE_RULE_REVISIONS.push({
+          id: `CR-${Math.floor(100 + Math.random() * 900)}`,
+          printerId: printer.id,
+          ruleDelta,
+          notes: notesVal,
+          imageUrl,
+          videoUrl,
+          audioUrl: careRuleRecordedAudioUrl,
+          timestamp: "OTP Verified • Just now"
+        });
+
+        AUDIT_LOGS.push({
+          id: `LOG-${Math.floor(100 + Math.random() * 900)}`,
+          printerId: printer.id,
+          category: "Client Care Rule",
+          target: printer.id,
+          summary: `Incremental rule added: ${ruleDelta}`,
+          status: "Approved"
+        });
+
+        if (formEl) formEl.reset();
+        careRuleRecordedAudioUrl = "";
+        careRuleGeneratedOtp = null;
+        careRuleOtpVerified = false;
+        const statusEl = document.getElementById("careRuleVoiceRecordStatus");
+        const playerEl = document.getElementById("careRuleVoicePreviewPlayer");
+        if (statusEl) statusEl.textContent = "No voice note recorded";
+        if (playerEl) playerEl.classList.add("hidden");
+        if (msgEl) {
+          msgEl.textContent = "✓ Incremental care rule saved. Verify OTP for next edit.";
+          msgEl.style.color = "var(--emerald-dark)";
+        }
+
+        renderAll();
+      });
+
+      safeOn("feedbackAudioInput", "change", async e => {
+        const file = e.target && e.target.files ? e.target.files[0] : null;
+        if (!file) return;
+        const dataUrl = await readFileAsDataUrl(file);
+        feedbackRecordedAudioUrl = dataUrl;
+        const player = document.getElementById("feedbackVoicePreviewPlayer");
+        const status = document.getElementById("feedbackVoiceRecordStatus");
+        if (player) {
+          player.src = dataUrl;
+          player.classList.remove("hidden");
+        }
+        if (status) status.textContent = `✓ Attached: ${file.name}`;
+      });
+
+      safeOn("phoneSnagForm", "submit", async e => {
+        e.preventDefault();
+        const printer = getActivePrinter();
+        const notesInput = document.getElementById("phoneSnagNotes");
+        const photoInput = document.getElementById("feedbackPhotoInput");
+        const videoInput = document.getElementById("feedbackVideoInput");
+        const formEl = document.getElementById("phoneSnagForm");
+
+        const targetVal = `${printer.id} — ${printer.name}`;
+        const notesVal = notesInput ? (notesInput.value || "").trim() : "";
+        if (!notesVal) return;
+
+        const photoFile = photoInput && photoInput.files ? photoInput.files[0] : null;
+        const videoFile = videoInput && videoInput.files ? videoInput.files[0] : null;
+        const imageUrl = photoFile ? await readFileAsDataUrl(photoFile) : "";
+        const videoUrl = videoFile ? await readFileAsDataUrl(videoFile) : "";
+
+        CLIENT_FEEDBACK_LOGS.push({
+          id: `FB-${Math.floor(100 + Math.random() * 900)}`,
+          printerId: printer.id,
+          target: targetVal,
+          timestamp: "Logged now",
+          notes: notesVal,
+          imageUrl,
+          videoUrl,
+          audioUrl: feedbackRecordedAudioUrl
+        });
+
+        if (formEl) formEl.reset();
+        feedbackRecordedAudioUrl = "";
+        const statusEl = document.getElementById("feedbackVoiceRecordStatus");
+        const playerEl = document.getElementById("feedbackVoicePreviewPlayer");
+        if (statusEl) statusEl.textContent = "No voice note recorded";
+        if (playerEl) playerEl.classList.add("hidden");
+
+        renderClientFeedbackLog();
+      });
+
+      /* COMPLETE HANDOVER MILESTONE */
+      safeOn("completeMilestoneBtn", "click", () => {
+        if (demoRunning && !suppressManualPause) stopAutoDemo("Paused after completing handover");
+        const printer = getActivePrinter();
+        printer.handoverClean = true;
+        renderAll();
+      });
+
+      renderAll();
+      openPhoneScreen("scanner");
+      startAutoDemo(true);
+    });
+  </script>
+</body>
+</html>

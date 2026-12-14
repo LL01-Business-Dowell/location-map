@@ -1,0 +1,2659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PureTrace — Scan &amp; Check Interactive Product Demo</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: #f4f6f8;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    /* Top header */
+    .topbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #1b6b3e;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #64748b;
+      margin: 2px 0 0;
+      line-height: 1.3;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 12px;
+      min-height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      touch-action: manipulation;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-primary {
+      background: #1b6b3e;
+      border-color: #1b6b3e;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #155531;
+    }
+
+    .btn-active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    /* Caption strip */
+    .caption-bar {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .caption-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .step-tag {
+      background: #e8f5ee;
+      color: #1b6b3e;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .caption-text {
+      font-size: 13px;
+      color: #1e293b;
+      margin: 0;
+      font-weight: 500;
+      line-height: 1.4;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .phase-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .phase-merchant {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .phase-customer {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    /* Main grid */
+    .demo-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 640px) {
+      .topbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .controls {
+        display: flex;
+        width: auto;
+      }
+
+      .controls .btn {
+        width: auto;
+      }
+
+      .caption-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .caption-left {
+        align-items: center;
+        width: auto;
+        flex: 1;
+      }
+    }
+
+    @media (min-width: 820px) {
+      .container {
+        padding: 18px 16px 32px;
+      }
+
+      .demo-grid {
+        margin-top: 14px;
+        grid-template-columns: 332px minmax(0, 1fr);
+        gap: 18px;
+      }
+    }
+
+    /* Phone stage */
+    .phone-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 312px;
+      background: #111827;
+      border-radius: 34px;
+      padding: 9px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.15);
+      border: 2px solid #334155;
+    }
+
+    .phone-screen {
+      background: #f9fafb;
+      border-radius: 26px;
+      overflow: hidden;
+      min-height: 468px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .notch {
+      width: 78px;
+      height: 15px;
+      background: #111827;
+      border-radius: 10px;
+    }
+
+    .app-header {
+      background: #ffffff;
+      padding: 8px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .app-header-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #111827;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-nav-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .app-nav-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.2;
+      touch-action: manipulation;
+    }
+
+    .app-nav-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .app-nav-btn-primary {
+      border-color: #1b6b3e;
+      background: #1b6b3e;
+      color: #ffffff;
+    }
+
+    .app-nav-btn-primary:hover {
+      background: #155531;
+    }
+
+    .app-body {
+      padding: 11px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .home-indicator {
+      height: 4px;
+      width: 92px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      margin: 8px auto;
+    }
+
+    /* Cards & UI inside phone */
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .badge-green {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .pin-box {
+      background: #f0fdf4;
+      border: 1.5px dashed #16a34a;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .pin-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #15803d;
+      font-weight: 700;
+    }
+
+    .pin-code {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 6px;
+      color: #14532d;
+      margin-top: 2px;
+    }
+
+    .app-btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .app-btn:hover {
+      opacity: 0.92;
+    }
+
+    .app-btn-green {
+      background: #1b6b3e;
+      color: #ffffff;
+    }
+
+    .app-btn-soft {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .share-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .share-tile {
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e293b;
+      touch-action: manipulation;
+    }
+
+    .share-tile:hover {
+      border-color: #1b6b3e;
+      background: #f0fdf4;
+    }
+
+    .chat-bubble-in {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 8px 10px;
+      border-radius: 12px 12px 12px 2px;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .chat-bubble-out {
+      background: #dcfce7;
+      color: #14532d;
+      padding: 8px 10px;
+      border-radius: 12px 12px 2px 12px;
+      font-size: 11px;
+      line-height: 1.4;
+      margin-left: auto;
+      max-width: 92%;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+    }
+
+    .pin-dot.filled {
+      border-color: #1b6b3e;
+      background: #1b6b3e;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .key-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .key-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .emoji-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .emoji-btn {
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+
+    .emoji-btn.selected {
+      border-color: #1b6b3e;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    /* Invoice selection & proof attachments */
+    .invoice-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      touch-action: manipulation;
+    }
+
+    .invoice-option:hover {
+      background: #f8fafc;
+    }
+
+    .invoice-option.active {
+      border-color: #1b6b3e;
+      background: #f0fdf4;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .media-toggle {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      touch-action: manipulation;
+    }
+
+    .media-toggle.attached {
+      border-color: #1b6b3e;
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .mini-input {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 11px;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    /* Capture studio & customer proof playback */
+    .capture-stage {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid #1e293b;
+    }
+
+    .capture-preview-box {
+      background: #1e293b;
+      border: 1px dashed rgba(148, 163, 184, 0.45);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .live-media-feed {
+      width: 100%;
+      max-height: 132px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #020617;
+      display: block;
+    }
+
+    .record-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .registry-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ecfeff;
+      color: #0e7490;
+      border: 1px solid #a5f3fc;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .micro-qr-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde047;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .micro-box {
+      background: #fffbeb;
+      border: 1px dashed #d97706;
+      border-radius: 10px;
+      padding: 8px;
+      margin-top: 4px;
+    }
+
+    .media-pill-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .media-status-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .media-status-card.ready {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #14532d;
+    }
+
+    /* QR + Scan viewfinder visual */
+    .scan-box {
+      position: relative;
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 12px;
+      color: #ffffff;
+      overflow: hidden;
+    }
+
+    .scan-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .scan-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(22, 163, 74, 0.22);
+      color: #86efac;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .scan-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #4ade80;
+    }
+
+    .viewfinder {
+      position: relative;
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: #4ade80;
+      border-style: solid;
+    }
+
+    .corner-tl { top: 6px; left: 6px; border-width: 2.5px 0 0 2.5px; border-radius: 4px 0 0 0; }
+    .corner-tr { top: 6px; right: 6px; border-width: 2.5px 2.5px 0 0; border-radius: 0 4px 0 0; }
+    .corner-bl { bottom: 6px; left: 6px; border-width: 0 0 2.5px 2.5px; border-radius: 0 0 0 4px; }
+    .corner-br { bottom: 6px; right: 6px; border-width: 0 2.5px 2.5px 0; border-radius: 0 0 4px 0; }
+
+    .scan-laser {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 50%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #4ade80, transparent);
+      box-shadow: 0 0 8px #4ade80;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .qr-sticker-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .qr-box {
+      width: 66px;
+      height: 66px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(7, 1fr);
+      gap: 1px;
+      flex-shrink: 0;
+    }
+
+    .qr-cell {
+      border-radius: 1px;
+    }
+
+    .qr-dark {
+      background: #0f172a;
+    }
+
+    .qr-light {
+      background: #ffffff;
+    }
+
+    /* Toast message */
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      z-index: 50;
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .toast {
+        left: auto;
+        right: 20px;
+        bottom: 20px;
+        max-width: 360px;
+        text-align: left;
+      }
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Side panel */
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 4px;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: #64748b;
+      margin: 0 0 12px;
+    }
+
+    .step-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) and (max-width: 819px) {
+      .step-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      min-width: 0;
+      touch-action: manipulation;
+    }
+
+    .step-item:hover {
+      background: #f8fafc;
+    }
+
+    .step-item.active {
+      border-color: #1b6b3e;
+      background: #f0fdf4;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-item.active .step-num {
+      background: #1b6b3e;
+      color: #ffffff;
+    }
+
+    .step-item-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .step-item-desc {
+      font-size: 11px;
+      color: #64748b;
+      margin: 2px 0 0;
+      line-height: 1.35;
+    }
+
+    .custom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    @media (min-width: 520px) {
+      .custom-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .field {
+      min-width: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .pitch-box {
+      margin-top: 12px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .pitch-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #14532d;
+      margin: 0 0 4px;
+    }
+
+    .pitch-text {
+      font-size: 12px;
+      color: #166534;
+      margin: 0;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Control Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">PT</div>
+        <div class="brand-text">
+          <h1 class="brand-title">PureTrace — Scan &amp; Check</h1>
+          <p class="brand-sub">Interactive Customer Demo • Takeaway Pack Verification</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="autoplayBtn" class="btn btn-primary" type="button" onclick="toggleAutoplay()">
+          ▶ Auto-Play Demo
+        </button>
+        <button id="restartBtn" class="btn" type="button" onclick="restartDemo()">
+          ↺ Restart
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Narration / Step Strip -->
+    <div class="caption-bar">
+      <div class="caption-left">
+        <span id="stepBadge" class="step-tag">Step 1 of 6</span>
+        <p id="captionText" class="caption-text">
+          Scan a real QR code with your camera or tap to scan the pre-printed blank QR sticker pasted on the pack.
+        </p>
+      </div>
+      <span id="phaseBadge" class="phase-badge phase-merchant">Merchant Flow</span>
+    </div>
+
+    <!-- Main Interactive Stage -->
+    <main class="demo-grid">
+      <!-- Left: Interactive Mobile Phone -->
+      <section class="phone-stage" aria-label="Interactive Phone Preview">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div>
+              <div class="status-bar">
+                <span>11:17</span>
+                <div class="notch"></div>
+                <span>5G • 100%</span>
+              </div>
+              <div class="app-header">
+                <p id="phoneScreenTitle" class="app-header-title">Scan Blank QR</p>
+              </div>
+            </div>
+
+            <div id="appBody" class="app-body"></div>
+
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Step Selector, Prospect Customization & Value Proposition -->
+      <aside class="panel">
+        <h2 class="panel-title">Guided Workflow Steps</h2>
+        <p class="panel-sub">Click any step to jump directly, or customize the sample order below for your prospect.</p>
+
+        <div id="stepList" class="step-list"></div>
+
+        <div class="custom-grid">
+          <div class="field">
+            <label for="shopNameInput">Merchant / Shop Name</label>
+            <input id="shopNameInput" type="text" value="GreenLeaf Kitchen" oninput="updateConfig()" />
+          </div>
+          <div class="field">
+            <label for="customerNameInput">Customer Name</label>
+            <input id="customerNameInput" type="text" value="Alex M" oninput="updateConfig()" />
+          </div>
+          <div class="field">
+            <label for="customerPhoneInput">Mobile (SMS / WhatsApp)</label>
+            <input id="customerPhoneInput" type="text" value="+91 98470 10293" oninput="updateConfig()" />
+          </div>
+          <div class="field">
+            <label for="invoiceInput">Invoice / Order #</label>
+            <input id="invoiceInput" type="text" value="#10293" oninput="updateConfig()" />
+          </div>
+          <div class="field">
+            <label for="pinInput">4-Digit Verification PIN</label>
+            <input id="pinInput" type="text" maxlength="4" value="4892" oninput="sanitizePinInput()" />
+          </div>
+        </div>
+
+        <div class="pitch-box">
+          <p class="pitch-title">Why Prospects Buy PureTrace</p>
+          <p id="pitchText" class="pitch-text">
+            Pre-printed blank QR stickers are already affixed to takeaway packs—scanning opens immediately and ties each unlinked sticker to a specific invoice in seconds.
+          </p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const state = {
+      step: 0,
+      role: "merchant",
+      autoplay: false,
+      timer: null,
+      shopName: "GreenLeaf Kitchen",
+      customerName: "Alex M",
+      customerPhone: "+91 98470 10293",
+      invoiceNo: "#10293",
+      invoiceTotal: "₹640",
+      activeQrId: "QR-PACK-001",
+      microQr: {
+        code: "MQR-22K-8841",
+        manufacturer: "Royal Craft Jewellers",
+        designName: "Temple Filigree Pendant",
+        purity: "22K 916 Gold",
+        weight: "14.60 g",
+        sku: "JW-TP-2209",
+        certificateId: "BIS-HUID-9X4L2",
+        certIssuer: "BIS Hallmark & IGI Lab",
+        certStatus: "Certified Authentic",
+        scannedByCustomer: false,
+        customerVerified: false
+      },
+      qrRegistry: {},
+      camera: {
+        active: false,
+        stream: null,
+        errorMsg: "",
+        lastDecoded: ""
+      },
+      recorder: {
+        mediaStream: null,
+        mediaRecorder: null,
+        chunks: [],
+        recordingType: null,
+        statusMsg: ""
+      },
+      invoices: [
+        { id: "#10293", customer: "Alex M", phone: "+91 98470 10293", total: "₹640", items: "2x Grain Bowl, 1x Cold Brew", note: "Extra cutlery & seal verified" },
+        { id: "#10294", customer: "Meera N", phone: "+91 94471 22014", total: "₹890", items: "1x Family Wrap Box, 2x Mint Lime", note: "Keep warm, no spicy sauce" },
+        { id: "#10295", customer: "Rohan K", phone: "+91 98950 55810", total: "₹420", items: "1x Artisan Salad, 1x Matcha", note: "Dressing packed on side" }
+      ],
+      invoiceNote: "Extra cutlery & seal verified",
+      media: {
+        photo: false,
+        video: false,
+        voice: false,
+        photoLabel: "Sealed Pack & Receipt Shot",
+        photoDataUrl: "",
+        videoDuration: "00:08",
+        videoUrl: "",
+        voiceNote: "All items packed hot & checked",
+        voiceUrl: "",
+        openWindows: {
+          photo: false,
+          video: false,
+          voice: false
+        },
+        playingPreview: null,
+        userTriggeredPlay: false
+      },
+      voiceTranslation: {
+        language: "Original",
+        translations: {
+          Original: null,
+          English: "All takeaway items are packed fresh, sealed, and checked before dispatch.",
+          Hindi: "सभी टेकअवे आइटम ताज़ा पैक किए गए हैं, सील हैं और भेजने से पहले जांचे गए हैं।",
+          Malayalam: "എല്ലാ ടേക്ക്അവേ സാധനങ്ങളും ഫ്രഷ് ആയി പാക്ക് ചെയ്ത് സീൽ ചെയ്ത് പരിശോധിച്ചതാണ്.",
+          Spanish: "Todos los pedidos para llevar están empacados frescos, sellados y revisados antes del envío."
+        }
+      },
+      pin: "4892",
+      enteredPin: "",
+      selectedChannel: "WhatsApp",
+      selectedRating: "Great",
+      feedbackSubmitted: false,
+      feedbackVoice: {
+        recorded: false,
+        audioUrl: "",
+        transcript: "Fresh & well-sealed takeaway pack"
+      }
+    };
+
+    const steps = [
+      {
+        title: "Scan Micro QR",
+        desc: "Scan embossed Micro QR on ornament first",
+        phase: "Merchant Flow",
+        phaseClass: "phase-merchant",
+        caption: "Start by scanning the Micro QR embossed onto the jewellery ornament before linking to the pack QR and invoice.",
+        pitch: "Scanning the ornament's embossed Micro QR first establishes piece-level traceability right from the manufacturer."
+      },
+      {
+        title: "Add details to MIcroQR",
+        desc: "Manufacturer adds design details & shop adds certificate",
+        phase: "Merchant Flow",
+        phaseClass: "phase-merchant",
+        caption: "Add embossed ornament design details for the manufacturer and attach hallmark/lab certificate details for the jewellery shop.",
+        pitch: "Each Micro QR carries verified ornament design specs alongside shop hallmark/lab certification."
+      },
+      {
+        title: "Scan Blank QR",
+        desc: "Scan real QR or blank sticker pasted on pack",
+        phase: "Merchant Flow",
+        phaseClass: "phase-merchant",
+        caption: "Scan a real QR code with your camera or tap to scan the pre-printed blank QR sticker pasted on the pack.",
+        pitch: "Pre-printed blank QR stickers are already affixed to takeaway packs—scanning opens immediately and ties each unlinked sticker to a specific invoice in seconds."
+      },
+      {
+        title: "Add Details",
+        desc: "Select invoice, mobile, note & optional media",
+        phase: "Merchant Flow",
+        phaseClass: "phase-merchant",
+        caption: "Select or update the invoice, enter mobile for SMS/WhatsApp, add a note, and optionally attach photo, video, or voice.",
+        pitch: "Keep order details, customer mobile, packing notes, and optional photo, video, or voice proof together on one screen."
+      },
+      {
+        title: "Show PIN & Send",
+        desc: "Display 4-digit PIN and send via WhatsApp or SMS",
+        phase: "Merchant Flow",
+        phaseClass: "phase-merchant",
+        caption: "Review the generated 4-digit verification PIN and send it to the customer via WhatsApp or SMS.",
+        pitch: "Instant PIN delivery over WhatsApp or SMS gives customers a simple code to verify their exact takeaway pack."
+      },
+      {
+        title: "Customer Scan Camera",
+        desc: "Customer scans pack QR via camera window on arrival",
+        phase: "Customer Flow",
+        phaseClass: "phase-customer",
+        caption: "When the pack arrives, the customer opens the camera scan window to scan the QR sticker on the takeaway pack.",
+        pitch: "Scanning the pack QR code with the camera window immediately pulls up the linked order record before PIN verification."
+      },
+      {
+        title: "Customer Enters PIN",
+        desc: "Enter 4-digit PIN sent via WhatsApp or SMS",
+        phase: "Customer Flow",
+        phaseClass: "phase-customer",
+        caption: "After scanning the QR sticker, the customer enters the 4-digit PIN received via WhatsApp or SMS.",
+        pitch: "Confirming with a PIN ensures only the intended recipient unlocks the order details and dispatch proof."
+      },
+      {
+        title: "Customer Scan Micro QR",
+        desc: "Separate window to scan embossed Micro QR after PIN",
+        phase: "Customer Flow",
+        phaseClass: "phase-customer",
+        caption: "After scanning the main QR and verifying the PIN, open the dedicated Micro QR scan window to scan the ornament's Micro QR.",
+        pitch: "A dedicated Micro QR scan window lets customers scan the ornament directly after main QR + PIN verification."
+      },
+      {
+        title: "Product Details & Confirm",
+        desc: "Verify Micro QR design, certificate & items, then Confirm",
+        phase: "Customer Flow",
+        phaseClass: "phase-customer",
+        caption: "Review the verified Micro QR ornament design, certificate, product details, and proof, then tap Confirm.",
+        pitch: "Customers verify ornament design, certificate, and dispatch proof together before tapping Confirm."
+      },
+      {
+        title: "Instant Feedback & Lock",
+        desc: "Customer rates experience and closes verification",
+        phase: "Customer Flow",
+        phaseClass: "phase-customer",
+        caption: "After confirming the order, the customer leaves quick experience feedback to complete the loop.",
+        pitch: "Capture post-delivery sentiment right after order confirmation, with every order traceable from kitchen to customer."
+      }
+    ];
+
+    const qrPattern = [
+      1,1,1,0,1,1,1,
+      1,0,1,0,1,0,1,
+      1,1,1,0,1,1,1,
+      0,0,0,1,0,0,0,
+      1,1,1,0,1,0,1,
+      1,0,1,0,0,1,0,
+      1,1,1,0,1,1,1
+    ];
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2400);
+    }
+
+    function saveQrRecordToRegistry() {
+      state.qrRegistry[state.activeQrId] = {
+        qrId: state.activeQrId,
+        shopName: state.shopName,
+        customerName: state.customerName,
+        customerPhone: state.customerPhone,
+        invoiceNo: state.invoiceNo,
+        invoiceTotal: state.invoiceTotal,
+        invoiceNote: state.invoiceNote,
+        pin: state.pin,
+        microQr: { ...state.microQr },
+        media: {
+          photo: state.media.photo,
+          video: state.media.video,
+          voice: state.media.voice,
+          photoLabel: state.media.photoLabel,
+          photoDataUrl: state.media.photoDataUrl,
+          videoDuration: state.media.videoDuration,
+          videoUrl: state.media.videoUrl,
+          voiceNote: state.media.voiceNote,
+          voiceUrl: state.media.voiceUrl
+        },
+        updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+    }
+
+    function stopMediaStreams() {
+      if (state.recorder.mediaRecorder && state.recorder.mediaRecorder.state !== "inactive") {
+        try { state.recorder.mediaRecorder.stop(); } catch (_) {}
+      }
+      if (state.recorder.mediaStream) {
+        state.recorder.mediaStream.getTracks().forEach(t => t.stop());
+        state.recorder.mediaStream = null;
+      }
+      if (state.camera.stream) {
+        state.camera.stream.getTracks().forEach(t => t.stop());
+        state.camera.stream = null;
+      }
+      state.camera.active = false;
+      state.recorder.recordingType = null;
+    }
+
+    async function startLiveCamera(mode = "merchant-pack") {
+      const forCustomerScan = mode === "customer-pack";
+      const forMicroQrScan = mode === "merchant-micro" || mode === "customer-micro";
+      state.camera.errorMsg = "";
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        state.camera.errorMsg = "Camera API unavailable here — use scan button below.";
+        render();
+        return;
+      }
+      try {
+        stopMediaStreams();
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        state.camera.stream = stream;
+        state.camera.active = true;
+        render();
+        const videoEl = document.getElementById("liveCameraVideo");
+        if (videoEl) {
+          videoEl.srcObject = stream;
+          await videoEl.play().catch(() => {});
+        }
+        if ("BarcodeDetector" in window) {
+          const detector = new window.BarcodeDetector({ formats: ["qr_code", "micro_qr_code", "data_matrix", "aztec"] });
+          const scanLoop = async () => {
+            if (!state.camera.active) return;
+            const v = document.getElementById("liveCameraVideo");
+            if (v && v.readyState >= 2) {
+              try {
+                const codes = await detector.detect(v);
+                if (codes && codes.length > 0 && codes[0].rawValue) {
+                  const raw = String(codes[0].rawValue).trim();
+                  state.camera.lastDecoded = raw;
+                  stopMediaStreams();
+                  if (forMicroQrScan) {
+                    state.microQr.code = raw.slice(0, 28) || state.microQr.code;
+                    if (mode === "customer-micro") {
+                      state.microQr.scannedByCustomer = true;
+                      state.microQr.customerVerified = true;
+                      saveQrRecordToRegistry();
+                      showToast(`Customer scanned Micro QR: ${state.microQr.code}`);
+                      goToStep(8);
+                    } else {
+                      state.microQr.customerVerified = false;
+                      saveQrRecordToRegistry();
+                      showToast(`Micro QR scanned: ${state.microQr.code}`);
+                      goToStep(1);
+                    }
+                  } else if (forCustomerScan) {
+                    applyScannedQrForCustomer(raw);
+                  } else {
+                    state.activeQrId = raw.slice(0, 28) || state.activeQrId;
+                    saveQrRecordToRegistry();
+                    showToast(`Live QR detected: ${state.activeQrId}`);
+                    goToStep(3);
+                  }
+                  return;
+                }
+              } catch (_) {}
+            }
+            requestAnimationFrame(scanLoop);
+          };
+          requestAnimationFrame(scanLoop);
+        }
+      } catch (err) {
+        state.camera.errorMsg = "Camera permission not granted — use scan button below.";
+        render();
+      }
+    }
+    function scanMerchantMicroQr() {
+      stopMediaStreams();
+      const inputEl = document.getElementById("preScanMicroQrInput");
+      if (inputEl && inputEl.value.trim()) {
+        state.microQr.code = inputEl.value.trim();
+      }
+      state.microQr.customerVerified = false;
+      saveQrRecordToRegistry();
+      showToast(`Scanned Micro QR ${state.microQr.code} • Add design & certificate details`);
+      goToStep(1);
+    }
+
+    function saveMicroQrDetailsAndContinue() {
+      saveManufacturerMicroQr();
+      saveShopCertificateDetails();
+      showToast(`Micro QR ${state.microQr.code} details saved • Ready to scan pack QR`);
+      goToStep(2);
+    }
+
+    function completeCustomerMicroQrScanWindow() {
+      stopMediaStreams();
+      const inputEl = document.getElementById("customerScanMicroQrInput");
+      if (inputEl && inputEl.value.trim()) {
+        state.microQr.code = inputEl.value.trim();
+      }
+      state.microQr.scannedByCustomer = true;
+      state.microQr.customerVerified = true;
+      saveQrRecordToRegistry();
+      showToast(`Micro QR ${state.microQr.code} scanned & verified!`);
+      goToStep(8);
+    }
+
+    function applyScannedQrForCustomer(scannedCode) {
+      const matched = state.qrRegistry[scannedCode] || state.qrRegistry[state.activeQrId];
+      if (matched) {
+        state.activeQrId = matched.qrId;
+        state.shopName = matched.shopName;
+        state.customerName = matched.customerName;
+        state.customerPhone = matched.customerPhone;
+        state.invoiceNo = matched.invoiceNo;
+        state.invoiceTotal = matched.invoiceTotal;
+        state.invoiceNote = matched.invoiceNote || state.invoiceNote;
+        state.pin = matched.pin;
+        if (matched.microQr) {
+          state.microQr = {
+            ...state.microQr,
+            ...matched.microQr,
+            scannedByCustomer: false,
+            customerVerified: false
+          };
+        }
+        const matchedMedia = matched.media || {};
+        state.media = {
+          ...state.media,
+          ...matchedMedia,
+          openWindows: { ...state.media.openWindows },
+          playingPreview: matchedMedia.photo ? "photo" : matchedMedia.video ? "video" : "voice",
+          userTriggeredPlay: false
+        };
+        showToast(`Loaded linked record for ${matched.qrId} (${matched.invoiceNo})`);
+      } else {
+        state.media.userTriggeredPlay = false;
+        state.microQr.scannedByCustomer = false;
+        state.microQr.customerVerified = false;
+        saveQrRecordToRegistry();
+        showToast(`Scanned ${scannedCode} • Linked to ${state.invoiceNo}`);
+      }
+    }
+
+    function saveManufacturerMicroQr() {
+      const codeEl = document.getElementById("mfgMicroCodeInput");
+      const mfgEl = document.getElementById("mfgNameInput");
+      const designEl = document.getElementById("mfgDesignInput");
+      const purityEl = document.getElementById("mfgPurityInput");
+      const weightEl = document.getElementById("mfgWeightInput");
+
+      if (codeEl && codeEl.value.trim()) state.microQr.code = codeEl.value.trim();
+      if (mfgEl && mfgEl.value.trim()) state.microQr.manufacturer = mfgEl.value.trim();
+      if (designEl && designEl.value.trim()) state.microQr.designName = designEl.value.trim();
+      if (purityEl && purityEl.value.trim()) state.microQr.purity = purityEl.value.trim();
+      if (weightEl && weightEl.value.trim()) state.microQr.weight = weightEl.value.trim();
+      state.microQr.customerVerified = false;
+
+      saveQrRecordToRegistry();
+      render();
+      showToast(`Manufacturer saved Micro QR ${state.microQr.code} (${state.microQr.designName})`);
+    }
+
+    function saveShopCertificateDetails() {
+      const certIdEl = document.getElementById("shopCertIdInput");
+      const issuerEl = document.getElementById("shopCertIssuerInput");
+      const shopEl = document.getElementById("screenShopNameInput");
+
+      if (certIdEl && certIdEl.value.trim()) state.microQr.certificateId = certIdEl.value.trim();
+      if (issuerEl && issuerEl.value.trim()) state.microQr.certIssuer = issuerEl.value.trim();
+      if (shopEl && shopEl.value.trim()) {
+        state.shopName = shopEl.value.trim();
+        const sideShop = document.getElementById("shopNameInput");
+        if (sideShop) sideShop.value = state.shopName;
+      }
+      state.microQr.certStatus = "Certified Authentic";
+
+      saveQrRecordToRegistry();
+      render();
+      showToast(`Certificate ${state.microQr.certificateId} linked to ${state.microQr.code}`);
+    }
+
+    function addAndVerifyCustomerMicroQr() {
+      const inputEl = document.getElementById("customerMicroQrInput");
+      const enteredCode = inputEl && inputEl.value.trim() ? inputEl.value.trim() : state.microQr.code;
+      state.microQr.code = enteredCode;
+      state.microQr.customerVerified = true;
+      saveQrRecordToRegistry();
+      render();
+      showToast(`Micro QR ${enteredCode} matched & verified!`);
+    }
+
+    function playCustomerMedia(type) {
+      state.media.playingPreview = type;
+      state.media.userTriggeredPlay = true;
+      render();
+      if (type === "video") {
+        setTimeout(() => {
+          const v = document.getElementById("customerProofVideo");
+          if (v && state.media.videoUrl) {
+            v.play().catch(() => {});
+          }
+        }, 30);
+        showToast(`Playing video proof (${state.media.videoDuration})`);
+      } else if (type === "voice") {
+        setTimeout(() => {
+          const a = document.getElementById("customerProofAudio");
+          if (a && state.media.voiceUrl) {
+            a.play().catch(() => {});
+          }
+        }, 30);
+        showToast(`Playing voice note (${state.voiceTranslation.language})`);
+      }
+    }
+
+    function changeVoiceTranslationLanguage(lang) {
+      if (!Object.prototype.hasOwnProperty.call(state.voiceTranslation.translations, lang)) return;
+      state.voiceTranslation.language = lang;
+      state.media.playingPreview = "voice";
+      render();
+      showToast(`Voice translation set to ${lang}`);
+    }
+
+    function getTranslatedVoiceText() {
+      const lang = state.voiceTranslation.language;
+      if (lang === "Original") {
+        return state.media.voiceNote || "All items packed hot & checked";
+      }
+      const customNote = (state.media.voiceNote || "").trim();
+      const baseTrans = state.voiceTranslation.translations[lang] || customNote;
+      return customNote && lang === "English" && customNote !== "All items packed hot & checked"
+        ? `${baseTrans} (Note: "${customNote}")`
+        : baseTrans;
+    }
+
+    function updateConfig() {
+      state.shopName = document.getElementById("shopNameInput").value.trim() || "GreenLeaf Kitchen";
+      state.customerName = document.getElementById("customerNameInput").value.trim() || "Alex M";
+      state.customerPhone = document.getElementById("customerPhoneInput").value.trim() || "+91 98470 10293";
+      state.invoiceNo = document.getElementById("invoiceInput").value.trim() || "#10293";
+      saveQrRecordToRegistry();
+      render();
+    }
+
+    function selectInvoice(invId) {
+      const found = state.invoices.find(item => item.id === invId);
+      if (!found) return;
+      state.invoiceNo = found.id;
+      state.customerName = found.customer;
+      state.customerPhone = found.phone;
+      state.invoiceTotal = found.total;
+      state.invoiceNote = found.note || state.invoiceNote;
+      const invInput = document.getElementById("invoiceInput");
+      const custInput = document.getElementById("customerNameInput");
+      const phoneInput = document.getElementById("customerPhoneInput");
+      if (invInput) invInput.value = found.id;
+      if (custInput) custInput.value = found.customer;
+      if (phoneInput) phoneInput.value = found.phone;
+      saveQrRecordToRegistry();
+      render();
+      showToast(`Selected invoice ${found.id} (${found.total})`);
+    }
+
+    function updateInvoiceFromScreen() {
+      const invEl = document.getElementById("screenInvoiceNo");
+      const phoneEl = document.getElementById("screenCustomerPhone");
+      const noteEl = document.getElementById("screenInvoiceNote");
+      if (invEl && invEl.value.trim()) {
+        state.invoiceNo = invEl.value.trim();
+        const sideInv = document.getElementById("invoiceInput");
+        if (sideInv) sideInv.value = state.invoiceNo;
+      }
+      if (phoneEl && phoneEl.value.trim()) {
+        state.customerPhone = phoneEl.value.trim();
+        const sidePhone = document.getElementById("customerPhoneInput");
+        if (sidePhone) sidePhone.value = state.customerPhone;
+      }
+      if (noteEl) {
+        state.invoiceNote = noteEl.value.trim();
+      }
+      saveQrRecordToRegistry();
+      render();
+      showToast(`Updated invoice ${state.invoiceNo} & note`);
+    }
+
+    function submitLinkedInvoiceScreen() {
+      const invEl = document.getElementById("screenInvoiceNo");
+      const phoneEl = document.getElementById("screenCustomerPhone");
+      const noteEl = document.getElementById("screenInvoiceNote");
+      if (invEl && invEl.value.trim()) {
+        state.invoiceNo = invEl.value.trim();
+        const sideInv = document.getElementById("invoiceInput");
+        if (sideInv) sideInv.value = state.invoiceNo;
+      }
+      if (phoneEl && phoneEl.value.trim()) {
+        state.customerPhone = phoneEl.value.trim();
+        const sidePhone = document.getElementById("customerPhoneInput");
+        if (sidePhone) sidePhone.value = state.customerPhone;
+      }
+      if (noteEl) {
+        state.invoiceNote = noteEl.value.trim();
+      }
+      saveQrRecordToRegistry();
+      showToast(`Saved details for ${state.invoiceNo} • PIN ready`);
+      goToStep(4);
+    }
+
+    function toggleMediaWindow(type) {
+      if (!Object.prototype.hasOwnProperty.call(state.media.openWindows, type)) return;
+      const noteEl = document.getElementById("screenInvoiceNote");
+      if (noteEl) state.invoiceNote = noteEl.value.trim();
+      state.media.openWindows[type] = !state.media.openWindows[type];
+      render();
+    }
+
+    function toggleMedia(type) {
+      if (!Object.prototype.hasOwnProperty.call(state.media, type)) return;
+      state.media[type] = !state.media[type];
+      saveQrRecordToRegistry();
+      render();
+      const label = type.charAt(0).toUpperCase() + type.slice(1);
+      showToast(`${label} proof ${state.media[type] ? "enabled" : "removed"}`);
+    }
+
+    async function captureRealPhoto() {
+      const noteEl = document.getElementById("photoCaptionInput");
+      if (noteEl && noteEl.value.trim()) {
+        state.media.photoLabel = noteEl.value.trim();
+      }
+      try {
+        const videoEl = document.getElementById("liveCameraVideo");
+        if (videoEl && videoEl.readyState >= 2) {
+          const canvas = document.createElement("canvas");
+          canvas.width = videoEl.videoWidth || 320;
+          canvas.height = videoEl.videoHeight || 200;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+          state.media.photoDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+        } else if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+          const tempVideo = document.createElement("video");
+          tempVideo.srcObject = stream;
+          await tempVideo.play();
+          const canvas = document.createElement("canvas");
+          canvas.width = tempVideo.videoWidth || 320;
+          canvas.height = tempVideo.videoHeight || 200;
+          canvas.getContext("2d").drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
+          state.media.photoDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          stream.getTracks().forEach(t => t.stop());
+        }
+      } catch (_) {
+        state.media.photoDataUrl = "";
+      }
+      state.media.photo = true;
+      state.media.openWindows.photo = true;
+      saveQrRecordToRegistry();
+      render();
+      showToast("Pack photo captured & saved to QR record");
+    }
+
+    async function toggleVideoRecording() {
+      const durEl = document.getElementById("videoDurInput");
+      if (durEl && durEl.value.trim()) {
+        state.media.videoDuration = durEl.value.trim();
+      }
+      if (state.recorder.recordingType === "video" && state.recorder.mediaRecorder) {
+        state.recorder.mediaRecorder.stop();
+        return;
+      }
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== "undefined") {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: true });
+          state.recorder.mediaStream = stream;
+          state.recorder.chunks = [];
+          const recorder = new MediaRecorder(stream);
+          state.recorder.mediaRecorder = recorder;
+          state.recorder.recordingType = "video";
+          recorder.ondataavailable = e => {
+            if (e.data && e.data.size > 0) state.recorder.chunks.push(e.data);
+          };
+          recorder.onstop = () => {
+            const blob = new Blob(state.recorder.chunks, { type: recorder.mimeType || "video/webm" });
+            if (state.media.videoUrl) URL.revokeObjectURL(state.media.videoUrl);
+            state.media.videoUrl = URL.createObjectURL(blob);
+            state.media.video = true;
+            state.recorder.recordingType = null;
+            stream.getTracks().forEach(t => t.stop());
+            state.recorder.mediaStream = null;
+            saveQrRecordToRegistry();
+            render();
+            showToast("Video clip recorded & saved to QR record");
+          };
+          recorder.start();
+          render();
+          showToast("Recording video clip... tap again to stop");
+          return;
+        } catch (_) {}
+      }
+      state.media.video = true;
+      state.media.openWindows.video = true;
+      saveQrRecordToRegistry();
+      render();
+      showToast(`Video clip (${state.media.videoDuration}) recorded & saved to QR`);
+    }
+
+    async function toggleVoiceRecording() {
+      const voiceEl = document.getElementById("voiceNoteInput");
+      if (voiceEl && voiceEl.value.trim()) {
+        state.media.voiceNote = voiceEl.value.trim();
+      }
+      if (state.recorder.recordingType === "voice" && state.recorder.mediaRecorder) {
+        state.recorder.mediaRecorder.stop();
+        return;
+      }
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== "undefined") {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          state.recorder.mediaStream = stream;
+          state.recorder.chunks = [];
+          const recorder = new MediaRecorder(stream);
+          state.recorder.mediaRecorder = recorder;
+          state.recorder.recordingType = "voice";
+          recorder.ondataavailable = e => {
+            if (e.data && e.data.size > 0) state.recorder.chunks.push(e.data);
+          };
+          recorder.onstop = () => {
+            const blob = new Blob(state.recorder.chunks, { type: recorder.mimeType || "audio/webm" });
+            if (state.media.voiceUrl) URL.revokeObjectURL(state.media.voiceUrl);
+            state.media.voiceUrl = URL.createObjectURL(blob);
+            state.media.voice = true;
+            state.recorder.recordingType = null;
+            stream.getTracks().forEach(t => t.stop());
+            state.recorder.mediaStream = null;
+            saveQrRecordToRegistry();
+            render();
+            showToast("Voice note recorded & saved to QR record");
+          };
+          recorder.start();
+          render();
+          showToast("Recording voice note... tap again to stop");
+          return;
+        } catch (_) {}
+      }
+      state.media.voice = true;
+      state.media.openWindows.voice = true;
+      saveQrRecordToRegistry();
+      render();
+      showToast("Voice note recorded & saved to QR");
+    }
+
+    async function toggleFeedbackVoiceRecording() {
+      const noteEl = document.getElementById("feedbackVoiceNoteInput");
+      if (noteEl && noteEl.value.trim()) {
+        state.feedbackVoice.transcript = noteEl.value.trim();
+      }
+      if (state.recorder.recordingType === "feedback-voice" && state.recorder.mediaRecorder) {
+        state.recorder.mediaRecorder.stop();
+        return;
+      }
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== "undefined") {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          state.recorder.mediaStream = stream;
+          state.recorder.chunks = [];
+          const recorder = new MediaRecorder(stream);
+          state.recorder.mediaRecorder = recorder;
+          state.recorder.recordingType = "feedback-voice";
+          recorder.ondataavailable = e => {
+            if (e.data && e.data.size > 0) state.recorder.chunks.push(e.data);
+          };
+          recorder.onstop = () => {
+            const blob = new Blob(state.recorder.chunks, { type: recorder.mimeType || "audio/webm" });
+            if (state.feedbackVoice.audioUrl) URL.revokeObjectURL(state.feedbackVoice.audioUrl);
+            state.feedbackVoice.audioUrl = URL.createObjectURL(blob);
+            state.feedbackVoice.recorded = true;
+            state.recorder.recordingType = null;
+            stream.getTracks().forEach(t => t.stop());
+            state.recorder.mediaStream = null;
+            render();
+            showToast("Voice feedback recorded");
+          };
+          recorder.start();
+          render();
+          showToast("Recording voice feedback... tap again to stop");
+          return;
+        } catch (_) {}
+      }
+      state.feedbackVoice.recorded = true;
+      render();
+      showToast("Voice feedback attached");
+    }
+
+    function saveFeedbackVoiceNote() {
+      const noteEl = document.getElementById("feedbackVoiceNoteInput");
+      if (noteEl && noteEl.value.trim()) {
+        state.feedbackVoice.transcript = noteEl.value.trim();
+      }
+      state.feedbackVoice.recorded = true;
+      state.feedbackSubmitted = false;
+      render();
+      showToast("Voice feedback note saved");
+    }
+
+    function submitCustomerFeedback() {
+      const noteEl = document.getElementById("feedbackVoiceNoteInput");
+      if (noteEl && noteEl.value.trim()) {
+        state.feedbackVoice.transcript = noteEl.value.trim();
+      }
+      if (state.recorder.recordingType === "feedback-voice" && state.recorder.mediaRecorder) {
+        try { state.recorder.mediaRecorder.stop(); } catch (_) {}
+      }
+      state.feedbackSubmitted = true;
+      render();
+      showToast(`Feedback submitted (${state.selectedRating}) for ${state.invoiceNo}`);
+    }
+
+    function getAttachedMediaSummary() {
+      const active = [];
+      if (state.media.photo) active.push("📷 Photo");
+      if (state.media.video) active.push("🎥 Video");
+      if (state.media.voice) active.push("🎤 Voice");
+      return active.length ? active.join(" • ") : "No media attached";
+    }
+
+    function sanitizePinInput() {
+      const input = document.getElementById("pinInput");
+      const digitsOnly = input.value.replace(/\D/g, "").slice(0, 4);
+      input.value = digitsOnly;
+      state.pin = digitsOnly.padEnd(4, "0");
+      if (state.pin.length < 4) state.pin = "4892";
+      saveQrRecordToRegistry();
+      render();
+    }
+
+    function renderQrGrid() {
+      return `
+        <div class="qr-box" aria-hidden="true">
+          ${qrPattern.map(cell => `<div class="qr-cell ${cell ? "qr-dark" : "qr-light"}"></div>`).join("")}
+        </div>
+      `;
+    }
+
+    function renderStepList() {
+      const listEl = document.getElementById("stepList");
+      listEl.innerHTML = steps.map((s, idx) => `
+        <button
+          type="button"
+          class="step-item ${idx === state.step ? "active" : ""}"
+          onclick="goToStep(${idx})"
+        >
+          <span class="step-num">${idx + 1}</span>
+          <div style="min-width:0;">
+            <p class="step-item-title">${escapeHtml(s.title)}</p>
+            <p class="step-item-desc">${escapeHtml(s.desc)}</p>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function renderPhoneBody() {
+      const titleEl = document.getElementById("phoneScreenTitle");
+      const body = document.getElementById("appBody");
+      const currentStep = steps[state.step] || steps[0];
+      titleEl.textContent = currentStep.title;
+
+      if (state.step === 0) {
+        body.innerHTML = `
+          <div class="scan-box">
+            <div class="scan-top-bar">
+              <span>${state.camera.active ? "MICRO QR CAMERA" : "SCAN MICRO QR"}</span>
+              <span class="micro-qr-badge">${escapeHtml(state.microQr.code)}</span>
+            </div>
+            <div class="viewfinder">
+              <span class="corner corner-tl"></span>
+              <span class="corner corner-tr"></span>
+              <span class="corner corner-bl"></span>
+              <span class="corner corner-br"></span>
+              <span class="scan-laser"></span>
+              ${state.camera.active ? `
+                <video id="liveCameraVideo" class="live-media-feed" playsinline autoplay muted></video>
+              ` : `
+                <div class="qr-sticker-card">
+                  ${renderQrGrid()}
+                  <div style="min-width:0;">
+                    <div style="font-size:9px; font-weight:800; color:#92400e; text-transform:uppercase;">Embossed Micro QR</div>
+                    <div style="font-size:12px; font-weight:800; color:#0f172a; margin-top:2px;">${escapeHtml(state.microQr.code)}</div>
+                    <div style="font-size:10px; color:#64748b; margin-top:2px;">On Ornament • ${escapeHtml(state.microQr.purity)}</div>
+                  </div>
+                </div>
+              `}
+            </div>
+            ${state.camera.errorMsg ? `
+              <div style="font-size:10px; color:#fde047; margin-top:6px; text-align:center;">${escapeHtml(state.camera.errorMsg)}</div>
+            ` : ""}
+            <input id="preScanMicroQrInput" class="mini-input" style="margin-top:8px;" type="text" value="${escapeHtml(state.microQr.code)}" placeholder="Micro QR code ID..." />
+            <div style="display:grid; grid-template-columns:1fr 1.25fr; gap:6px; margin-top:6px;">
+              <button type="button" class="app-btn app-btn-soft" style="padding:7px 8px; font-size:11px;" onclick="${state.camera.active ? "stopMediaStreams(); render();" : "startLiveCamera('merchant-micro')"}">
+                ${state.camera.active ? "■ Stop Cam" : "📷 Scan Micro"}
+              </button>
+              <button type="button" class="app-btn app-btn-green" style="padding:7px 8px; font-size:11px;" onclick="scanMerchantMicroQr()">
+                Add Micro Details →
+              </button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:10px;">
+            <div style="font-size:11px; font-weight:700; color:#0f172a;">Ornament Micro QR Stage</div>
+            <div style="font-size:10px; color:#64748b; margin-top:2px;">
+              Design: <strong>${escapeHtml(state.microQr.designName)}</strong> • Cert: <strong>${escapeHtml(state.microQr.certificateId)}</strong>
+            </div>
+          </div>
+        `;
+        if (state.camera.active && state.camera.stream) {
+          setTimeout(() => {
+            const v = document.getElementById("liveCameraVideo");
+            if (v) { v.srcObject = state.camera.stream; v.play().catch(() => {}); }
+          }, 0);
+        }
+      } else if (state.step === 1) {
+        body.innerHTML = `
+          <div class="card" style="padding:10px; display:flex; flex-direction:column; gap:7px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+              <span style="font-size:11px; font-weight:800; color:#0f172a;">Add details to MIcroQR</span>
+              <span class="micro-qr-badge">${escapeHtml(state.microQr.code)}</span>
+            </div>
+
+            <div class="micro-box" style="margin-top:0;">
+              <div style="font-size:10px; font-weight:800; color:#92400e;">🔬 MANUFACTURER DESIGN DETAILS</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:6px;">
+                <input id="mfgMicroCodeInput" class="mini-input" type="text" value="${escapeHtml(state.microQr.code)}" placeholder="Micro QR ID" />
+                <input id="mfgPurityInput" class="mini-input" type="text" value="${escapeHtml(state.microQr.purity)}" placeholder="Purity e.g. 22K 916" />
+              </div>
+              <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:5px; margin-top:5px;">
+                <input id="mfgDesignInput" class="mini-input" type="text" value="${escapeHtml(state.microQr.designName)}" placeholder="Design name" />
+                <input id="mfgWeightInput" class="mini-input" type="text" value="${escapeHtml(state.microQr.weight)}" placeholder="Weight" />
+              </div>
+              <input id="mfgNameInput" class="mini-input" style="margin-top:5px;" type="text" value="${escapeHtml(state.microQr.manufacturer)}" placeholder="Jewellery manufacturer" />
+              <button type="button" class="app-btn app-btn-soft" style="margin-top:6px; padding:5px 8px; font-size:10px; background:#fef3c7; color:#78350f;" onclick="saveManufacturerMicroQr()">
+                ✓ Save Manufacturer Design
+              </button>
+
+              <div style="border-top:1px dashed #f59e0b; margin-top:8px; padding-top:7px;">
+                <div style="font-size:10px; font-weight:800; color:#1b6b3e;">🏅 JEWELLERY SHOP CERTIFICATE</div>
+                <input id="screenShopNameInput" class="mini-input" style="margin-top:5px;" type="text" value="${escapeHtml(state.shopName)}" placeholder="Jewellery shop name" />
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:5px;">
+                  <input id="shopCertIdInput" class="mini-input" type="text" value="${escapeHtml(state.microQr.certificateId)}" placeholder="Certificate / HUID" />
+                  <input id="shopCertIssuerInput" class="mini-input" type="text" value="${escapeHtml(state.microQr.certIssuer)}" placeholder="Certifying lab" />
+                </div>
+                <button type="button" class="app-btn app-btn-soft" style="margin-top:6px; padding:5px 8px; font-size:10px; background:#dcfce7; color:#14532d;" onclick="saveShopCertificateDetails()">
+                  ✓ Save Shop Certificate
+                </button>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1.45fr; gap:6px; margin-top:2px;">
+              <button type="button" class="app-btn app-btn-soft" style="padding:8px 10px;" onclick="goToStep(0)">
+                ← Scan Micro
+              </button>
+              <button type="button" class="app-btn app-btn-green" style="padding:8px 10px;" onclick="saveMicroQrDetailsAndContinue()">
+                Scan Blank QR →
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.step === 2) {
+        body.innerHTML = `
+          <div class="scan-box">
+            <div class="scan-top-bar">
+              <span>${state.camera.active ? "LIVE CAMERA" : "QR SCANNER"}</span>
+              <span class="scan-live-pill"><span class="scan-live-dot"></span>${escapeHtml(state.activeQrId)}</span>
+            </div>
+            <div class="viewfinder">
+              <span class="corner corner-tl"></span>
+              <span class="corner corner-tr"></span>
+              <span class="corner corner-bl"></span>
+              <span class="corner corner-br"></span>
+              <span class="scan-laser"></span>
+              ${state.camera.active ? `
+                <video id="liveCameraVideo" class="live-media-feed" playsinline autoplay muted></video>
+              ` : `
+                <div class="qr-sticker-card">
+                  ${renderQrGrid()}
+                  <div style="min-width:0;">
+                    <div style="font-size:9px; font-weight:800; color:#1b6b3e; text-transform:uppercase;">Blank QR Sticker</div>
+                    <div style="font-size:12px; font-weight:800; color:#0f172a; margin-top:2px;">Pasted on Pack</div>
+                    <div style="font-size:10px; color:#64748b; margin-top:2px;">Micro QR ${escapeHtml(state.microQr.code)} Ready</div>
+                  </div>
+                </div>
+              `}
+            </div>
+            ${state.camera.errorMsg ? `
+              <div style="font-size:10px; color:#fde047; margin-top:6px; text-align:center;">${escapeHtml(state.camera.errorMsg)}</div>
+            ` : ""}
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
+              <button type="button" class="app-btn app-btn-soft" style="padding:7px 8px; font-size:11px;" onclick="${state.camera.active ? "stopMediaStreams(); render();" : "startLiveCamera('merchant-pack')"}">
+                ${state.camera.active ? "■ Stop Camera" : "📷 Open Camera"}
+              </button>
+              <button type="button" class="app-btn app-btn-green" style="padding:7px 8px; font-size:11px;" onclick="scanAndLinkInvoice()">
+                Scan Sticker →
+              </button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:10px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+              <span style="font-size:11px; font-weight:700; color:#0f172a;">${escapeHtml(state.shopName)}</span>
+              <span class="registry-badge">${Object.keys(state.qrRegistry).length} QR Saved</span>
+            </div>
+            <div style="font-size:10px; color:#64748b; margin-top:3px;">
+              Micro QR <strong>${escapeHtml(state.microQr.code)}</strong> • Invoice <strong>${escapeHtml(state.invoiceNo)}</strong>
+            </div>
+          </div>
+        `;
+        if (state.camera.active && state.camera.stream) {
+          setTimeout(() => {
+            const v = document.getElementById("liveCameraVideo");
+            if (v) { v.srcObject = state.camera.stream; v.play().catch(() => {}); }
+          }, 0);
+        }
+      } else if (state.step === 3) {
+        const invoiceCardsHtml = state.invoices.map(inv => {
+          const isSelected = inv.id === state.invoiceNo;
+          return `
+            <button
+              type="button"
+              class="invoice-option ${isSelected ? "active" : ""}"
+              onclick="selectInvoice('${escapeHtml(inv.id)}')"
+            >
+              <div style="min-width:0;">
+                <div style="font-size:11px; font-weight:800; color:#0f172a;">${escapeHtml(inv.id)} • ${escapeHtml(inv.customer)}</div>
+                <div style="font-size:10px; color:#64748b;">${escapeHtml(inv.items)}</div>
+              </div>
+              <div style="font-size:11px; font-weight:800; color:#1b6b3e; flex-shrink:0;">${escapeHtml(inv.total)}</div>
+            </button>
+          `;
+        }).join("");
+
+        const isRecVideo = state.recorder.recordingType === "video";
+        const isRecVoice = state.recorder.recordingType === "voice";
+
+        body.innerHTML = `
+          <div class="card" style="padding:10px; display:flex; flex-direction:column; gap:7px;">
+            <div style="font-size:11px; font-weight:800; color:#0f172a;">Add Order &amp; Invoice Details</div>
+            <div style="display:flex; flex-direction:column; gap:5px;">
+              ${invoiceCardsHtml}
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1.25fr; gap:6px; margin-top:2px;">
+              <input id="screenInvoiceNo" class="mini-input" type="text" value="${escapeHtml(state.invoiceNo)}" placeholder="Invoice #" />
+              <input id="screenCustomerPhone" class="mini-input" type="text" value="${escapeHtml(state.customerPhone)}" placeholder="Mobile for SMS/WA" />
+            </div>
+            <textarea id="screenInvoiceNote" class="mini-input" rows="2" style="resize:vertical; min-height:40px;" placeholder="Add order / packing note...">${escapeHtml(state.invoiceNote)}</textarea>
+            <button type="button" class="app-btn app-btn-soft" style="padding:6px 10px;" onclick="updateInvoiceFromScreen()">
+              ✓ Update Invoice &amp; Note
+            </button>
+
+            <div style="font-size:10px; font-weight:700; color:#475569; margin-top:2px;">Optional Proof Windows</div>
+            <div class="media-grid">
+              <button type="button" class="media-toggle ${(state.media.openWindows.photo || state.media.photo) ? "attached" : ""}" onclick="toggleMediaWindow('photo')">
+                📷 Photo ${state.media.photo ? "✓" : "+"}
+              </button>
+              <button type="button" class="media-toggle ${(state.media.openWindows.video || state.media.video) ? "attached" : ""}" onclick="toggleMediaWindow('video')">
+                🎥 Video ${state.media.video ? "✓" : "+"}
+              </button>
+              <button type="button" class="media-toggle ${(state.media.openWindows.voice || state.media.voice) ? "attached" : ""}" onclick="toggleMediaWindow('voice')">
+                🎤 Voice ${state.media.voice ? "✓" : "+"}
+              </button>
+            </div>
+
+            ${state.media.openWindows.photo ? `
+              <div class="capture-stage" style="margin-top:4px; padding:8px;">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <span style="font-size:10px; font-weight:700; color:#86efac;">PHOTO WINDOW (${state.media.photo ? "SAVED" : "OPTIONAL"})</span>
+                  <button type="button" style="background:none; border:none; color:#cbd5e1; font-size:11px; cursor:pointer;" onclick="toggleMediaWindow('photo')">✕</button>
+                </div>
+                ${state.media.photoDataUrl ? `
+                  <img src="${state.media.photoDataUrl}" alt="Captured pack photo" class="live-media-feed" style="margin-top:6px; max-height:105px;" />
+                ` : ""}
+                <input id="photoCaptionInput" class="mini-input" style="margin-top:6px;" type="text" value="${escapeHtml(state.media.photoLabel)}" placeholder="Photo note..." />
+                <button type="button" class="app-btn app-btn-green" style="margin-top:6px; padding:6px 8px; font-size:11px;" onclick="captureRealPhoto()">
+                  ● Take &amp; Save Photo
+                </button>
+              </div>
+            ` : ""}
+
+            ${state.media.openWindows.video ? `
+              <div class="capture-stage" style="margin-top:4px; padding:8px;">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <span style="font-size:10px; font-weight:700; color:#93c5fd;">VIDEO WINDOW (${state.media.video ? "SAVED" : "OPTIONAL"})</span>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    ${isRecVideo ? `<span class="record-pill">● REC</span>` : ""}
+                    <button type="button" style="background:none; border:none; color:#cbd5e1; font-size:11px; cursor:pointer;" onclick="toggleMediaWindow('video')">✕</button>
+                  </div>
+                </div>
+                ${state.media.videoUrl ? `
+                  <video src="${state.media.videoUrl}" class="live-media-feed" style="margin-top:6px; max-height:105px;" controls playsinline></video>
+                ` : `
+                  <div style="font-size:10px; color:#cbd5e1; margin-top:4px;">Clip duration: ${escapeHtml(state.media.videoDuration)}</div>
+                `}
+                <input id="videoDurInput" class="mini-input" style="margin-top:6px;" type="text" value="${escapeHtml(state.media.videoDuration)}" placeholder="Duration e.g. 00:08" />
+                <button type="button" class="app-btn app-btn-green" style="margin-top:6px; padding:6px 8px; font-size:11px;" onclick="toggleVideoRecording()">
+                  ${isRecVideo ? "■ Stop & Save Video" : "● Record Video"}
+                </button>
+              </div>
+            ` : ""}
+
+            ${state.media.openWindows.voice ? `
+              <div class="capture-stage" style="margin-top:4px; padding:8px;">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <span style="font-size:10px; font-weight:700; color:#fde047;">VOICE WINDOW (${state.media.voice ? "SAVED" : "OPTIONAL"})</span>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    ${isRecVoice ? `<span class="record-pill">● REC</span>` : ""}
+                    <button type="button" style="background:none; border:none; color:#cbd5e1; font-size:11px; cursor:pointer;" onclick="toggleMediaWindow('voice')">✕</button>
+                  </div>
+                </div>
+                ${state.media.voiceUrl ? `
+                  <audio src="${state.media.voiceUrl}" controls style="width:100%; height:26px; margin-top:6px;"></audio>
+                ` : ""}
+                <input id="voiceNoteInput" class="mini-input" style="margin-top:6px;" type="text" value="${escapeHtml(state.media.voiceNote)}" placeholder="Voice note..." />
+                <button type="button" class="app-btn app-btn-green" style="margin-top:6px; padding:6px 8px; font-size:11px;" onclick="toggleVoiceRecording()">
+                  ${isRecVoice ? "■ Stop & Save Voice" : "● Record Voice"}
+                </button>
+              </div>
+            ` : ""}
+
+            <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:6px; margin-top:4px;">
+              <button type="button" class="app-btn app-btn-soft" style="padding:8px 10px;" onclick="goToStep(2)">
+                ← Scan
+              </button>
+              <button type="button" class="app-btn app-btn-green" style="padding:8px 10px;" onclick="submitLinkedInvoiceScreen()">
+                Show PIN →
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.step === 4) {
+        body.innerHTML = `
+          <div class="card" style="text-align:center; padding:10px;">
+            <span class="badge-green">✓ Invoice Connected</span>
+            <div style="margin-top:6px; font-size:12px; font-weight:700; color:#0f172a;">
+              ${escapeHtml(state.shopName)} • ${escapeHtml(state.invoiceNo)}
+            </div>
+            <div style="font-size:11px; color:#475569; margin-top:2px;">
+              ${escapeHtml(state.customerName)} • <strong>${escapeHtml(state.customerPhone)}</strong>
+            </div>
+            <div style="font-size:10px; color:#92400e; font-weight:700; margin-top:3px;">
+              Micro QR: ${escapeHtml(state.microQr.code)} • ${escapeHtml(state.microQr.designName)}
+            </div>
+            <div style="font-size:10px; color:#1b6b3e; font-weight:700; margin-top:2px;">
+              Proof: ${escapeHtml(getAttachedMediaSummary())}
+            </div>
+          </div>
+
+          <div class="pin-box">
+            <div class="pin-label">Unique Verification PIN</div>
+            <div class="pin-code">${escapeHtml(state.pin)}</div>
+          </div>
+
+          <div class="card" style="padding:10px; display:flex; flex-direction:column; gap:6px;">
+            <div style="font-size:11px; font-weight:700; color:#0f172a;">Send PIN via WhatsApp or SMS</div>
+            <div class="share-grid" style="margin-top:0;">
+              <button type="button" class="share-tile" onclick="sendPinChannel('WhatsApp')">
+                💬 WhatsApp
+              </button>
+              <button type="button" class="share-tile" onclick="sendPinChannel('SMS')">
+                ✉️ SMS Message
+              </button>
+            </div>
+            <div class="chat-bubble-out" style="margin-top:2px;">
+              ${escapeHtml(state.selectedChannel)} → ${escapeHtml(state.customerPhone)}: PIN <strong>${escapeHtml(state.pin)}</strong> (${escapeHtml(state.invoiceNo)})
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1.3fr; gap:6px;">
+            <button type="button" class="app-btn app-btn-soft" style="padding:8px;" onclick="goToStep(3)">
+              ← Edit Details
+            </button>
+            <button type="button" class="app-btn app-btn-green" style="padding:8px;" onclick="goToStep(5)">
+              Customer Scan →
+            </button>
+          </div>
+        `;
+      } else if (state.step === 5) {
+        const currentInvoiceObj = state.invoices.find(i => i.id === state.invoiceNo) || state.invoices[0];
+        body.innerHTML = `
+          <div class="scan-box">
+            <div class="scan-top-bar">
+              <span>${state.camera.active ? "CUSTOMER CAM SCAN" : "CUSTOMER QR SCAN"}</span>
+              <span class="scan-live-pill"><span class="scan-live-dot"></span>${escapeHtml(state.activeQrId)}</span>
+            </div>
+            <div class="viewfinder">
+              <span class="corner corner-tl"></span>
+              <span class="corner corner-tr"></span>
+              <span class="corner corner-bl"></span>
+              <span class="corner corner-br"></span>
+              <span class="scan-laser"></span>
+              ${state.camera.active ? `
+                <video id="liveCameraVideo" class="live-media-feed" playsinline autoplay muted></video>
+              ` : `
+                <div class="qr-sticker-card">
+                  ${renderQrGrid()}
+                  <div style="min-width:0;">
+                    <div style="font-size:9px; font-weight:800; color:#1e40af; text-transform:uppercase;">Pack QR Sticker</div>
+                    <div style="font-size:12px; font-weight:800; color:#0f172a; margin-top:2px;">${escapeHtml(state.invoiceNo)} • ${escapeHtml(state.invoiceTotal)}</div>
+                    <div style="font-size:10px; color:#64748b; margin-top:2px;">${escapeHtml(currentInvoiceObj ? currentInvoiceObj.items : "Takeaway Order")}</div>
+                  </div>
+                </div>
+              `}
+            </div>
+            ${state.camera.errorMsg ? `
+              <div style="font-size:10px; color:#fde047; margin-top:6px; text-align:center;">${escapeHtml(state.camera.errorMsg)}</div>
+            ` : ""}
+            <div style="display:grid; grid-template-columns:1fr 1.2fr; gap:6px; margin-top:8px;">
+              <button type="button" class="app-btn app-btn-soft" style="padding:7px 8px; font-size:11px;" onclick="${state.camera.active ? "stopMediaStreams(); render();" : "startLiveCamera('customer-pack')"}">
+                ${state.camera.active ? "■ Stop Cam" : "📷 Scan Camera"}
+              </button>
+              <button type="button" class="app-btn app-btn-green" style="padding:7px 8px; font-size:11px;" onclick="completeCustomerQrScan()">
+                Scan &amp; Enter PIN →
+              </button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:10px;">
+            <div style="font-size:11px; font-weight:700; color:#0f172a;">Arrived from ${escapeHtml(state.shopName)}</div>
+            <div style="font-size:10px; color:#64748b; margin-top:2px;">
+              Scan pack QR first, then enter PIN <strong>${escapeHtml(state.pin)}</strong> on the next screen.
+            </div>
+          </div>
+        `;
+        if (state.camera.active && state.camera.stream) {
+          setTimeout(() => {
+            const v = document.getElementById("liveCameraVideo");
+            if (v) { v.srcObject = state.camera.stream; v.play().catch(() => {}); }
+          }, 0);
+        }
+      } else if (state.step === 6) {
+        const dotsHtml = Array.from({ length: 4 }, (_, i) =>
+          `<span class="pin-dot ${i < state.enteredPin.length ? "filled" : ""}"></span>`
+        ).join("");
+
+        body.innerHTML = `
+          <div class="card" style="text-align:center; padding:10px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
+              <span class="registry-badge">QR Scanned: ${escapeHtml(state.activeQrId)}</span>
+              <button type="button" class="app-btn app-btn-soft" style="width:auto; padding:4px 8px; font-size:10px;" onclick="goToStep(5)">
+                ← Rescan
+              </button>
+            </div>
+            <div style="font-size:12px; font-weight:700; color:#0f172a;">Enter PIN for ${escapeHtml(state.invoiceNo)}</div>
+            <div style="font-size:10px; color:#64748b;">Next: separate window to scan ornament Micro QR</div>
+            <div class="pin-dots">${dotsHtml}</div>
+            <div style="font-size:11px; color:#1b6b3e; font-weight:600;">
+              Hint: PIN is ${escapeHtml(state.pin)}
+            </div>
+          </div>
+          <div class="keypad">
+            ${["1","2","3","4","5","6","7","8","9"].map(n =>
+              `<button type="button" class="key-btn" onclick="pressDigit('${n}')">${n}</button>`
+            ).join("")}
+            <button type="button" class="key-btn" onclick="clearDigits()">Clear</button>
+            <button type="button" class="key-btn" onclick="pressDigit('0')">0</button>
+            <button type="button" class="key-btn" onclick="autoFillPin()">Auto</button>
+          </div>
+        `;
+      } else if (state.step === 7) {
+        body.innerHTML = `
+          <div class="scan-box">
+            <div class="scan-top-bar">
+              <span>${state.camera.active ? "MICRO QR CAM SCAN" : "CUSTOMER MICRO QR WINDOW"}</span>
+              <span class="micro-qr-badge">${escapeHtml(state.microQr.code)}</span>
+            </div>
+            <div class="viewfinder">
+              <span class="corner corner-tl"></span>
+              <span class="corner corner-tr"></span>
+              <span class="corner corner-bl"></span>
+              <span class="corner corner-br"></span>
+              <span class="scan-laser"></span>
+              ${state.camera.active ? `
+                <video id="liveCameraVideo" class="live-media-feed" playsinline autoplay muted></video>
+              ` : `
+                <div class="qr-sticker-card">
+                  ${renderQrGrid()}
+                  <div style="min-width:0;">
+                    <div style="font-size:9px; font-weight:800; color:#92400e; text-transform:uppercase;">Ornament Micro QR</div>
+                    <div style="font-size:12px; font-weight:800; color:#0f172a; margin-top:2px;">${escapeHtml(state.microQr.code)}</div>
+                    <div style="font-size:10px; color:#64748b; margin-top:2px;">${escapeHtml(state.microQr.designName)} • ${escapeHtml(state.microQr.purity)}</div>
+                  </div>
+                </div>
+              `}
+            </div>
+            ${state.camera.errorMsg ? `
+              <div style="font-size:10px; color:#fde047; margin-top:6px; text-align:center;">${escapeHtml(state.camera.errorMsg)}</div>
+            ` : ""}
+            <input id="customerScanMicroQrInput" class="mini-input" style="margin-top:8px;" type="text" value="${escapeHtml(state.microQr.code)}" placeholder="Scan or enter ornament Micro QR..." />
+            <div style="display:grid; grid-template-columns:1fr 1.25fr; gap:6px; margin-top:6px;">
+              <button type="button" class="app-btn app-btn-soft" style="padding:7px 8px; font-size:11px;" onclick="${state.camera.active ? "stopMediaStreams(); render();" : "startLiveCamera('customer-micro')"}">
+                ${state.camera.active ? "■ Stop Cam" : "📷 Scan Micro"}
+              </button>
+              <button type="button" class="app-btn app-btn-green" style="padding:7px 8px; font-size:11px;" onclick="completeCustomerMicroQrScanWindow()">
+                Verify Details →
+              </button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:10px;">
+            <div style="font-size:11px; font-weight:700; color:#0f172a;">Main QR &amp; PIN Verified</div>
+            <div style="font-size:10px; color:#64748b; margin-top:2px;">
+              Scan the Micro QR embossed on the ornament to check design &amp; certificate details.
+            </div>
+          </div>
+        `;
+        if (state.camera.active && state.camera.stream) {
+          setTimeout(() => {
+            const v = document.getElementById("liveCameraVideo");
+            if (v) { v.srcObject = state.camera.stream; v.play().catch(() => {}); }
+          }, 0);
+        }
+      } else if (state.step === 8) {
+        const activePlay = state.media.playingPreview || (state.media.photo ? "photo" : state.media.video ? "video" : "voice");
+        const matchedInv = state.invoices.find(i => i.id === state.invoiceNo);
+        const itemsText = matchedInv ? matchedInv.items : "Takeaway Order Items";
+        const shouldPlayVideoNow = activePlay === "video" && state.media.userTriggeredPlay && state.media.videoUrl;
+        const shouldPlayAudioNow = activePlay === "voice" && state.media.userTriggeredPlay && state.media.voiceUrl;
+        const voiceLanguages = Object.keys(state.voiceTranslation.translations);
+
+        body.innerHTML = `
+          <div class="card" style="padding:10px; display:flex; flex-direction:column; gap:7px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+              <span class="badge-green">✓ PIN &amp; Micro QR Verified</span>
+              <span style="font-size:11px; font-weight:800; color:#0f172a;">${escapeHtml(state.invoiceNo)} • ${escapeHtml(state.invoiceTotal)}</span>
+            </div>
+
+            <div class="micro-box" style="margin-top:0;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                <span style="font-size:10px; font-weight:800; color:#92400e;">🔬 MICRO QR: ${escapeHtml(state.microQr.code)}</span>
+                <span class="micro-qr-badge">${state.microQr.customerVerified ? "✓ Verified" : "Scanned"}</span>
+              </div>
+              <div style="margin-top:5px; background:#ffffff; border:1px solid #fde68a; border-radius:8px; padding:6px 8px; font-size:10px; color:#1e293b; line-height:1.4;">
+                <div><strong>Design:</strong> ${escapeHtml(state.microQr.designName)} (${escapeHtml(state.microQr.purity)}, ${escapeHtml(state.microQr.weight)})</div>
+                <div><strong>Manufacturer:</strong> ${escapeHtml(state.microQr.manufacturer)}</div>
+                <div><strong>Certificate:</strong> ${escapeHtml(state.microQr.certificateId)} • ${escapeHtml(state.microQr.certIssuer)} (${escapeHtml(state.microQr.certStatus)})</div>
+              </div>
+              <button type="button" class="app-btn app-btn-soft" style="margin-top:6px; padding:5px 8px; font-size:10px; background:#fef3c7; color:#78350f;" onclick="goToStep(7)">
+                📷 Rescan Micro QR Window
+              </button>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px;">
+              <div style="font-size:11px; font-weight:800; color:#0f172a;">${escapeHtml(itemsText)}</div>
+              <div style="font-size:10px; color:#475569; margin-top:2px;">Shop: ${escapeHtml(state.shopName)} • For ${escapeHtml(state.customerName)}</div>
+              ${state.invoiceNote ? `<div style="font-size:10px; color:#1b6b3e; font-weight:600; margin-top:3px;">Note: ${escapeHtml(state.invoiceNote)}</div>` : ""}
+            </div>
+
+            <div class="media-pill-row">
+              <button type="button" class="media-status-card ${state.media.photo ? "ready" : ""}" onclick="playCustomerMedia('photo')">
+                📷 Photo<br/><span>${state.media.photo ? "View" : "Off"}</span>
+              </button>
+              <button type="button" class="media-status-card ${state.media.video ? "ready" : ""}" onclick="playCustomerMedia('video')">
+                🎥 Video<br/><span>${state.media.video ? "▶ Play" : "Off"}</span>
+              </button>
+              <button type="button" class="media-status-card ${state.media.voice ? "ready" : ""}" onclick="playCustomerMedia('voice')">
+                🎤 Voice<br/><span>${state.media.voice ? "▶ Play" : "Off"}</span>
+              </button>
+            </div>
+
+            <div class="capture-stage" style="padding:8px;">
+              ${activePlay === "photo" ? `
+                <div style="font-size:10px; font-weight:700; color:#86efac;">PHOTO PROOF</div>
+                ${state.media.photoDataUrl ? `
+                  <img src="${state.media.photoDataUrl}" alt="Verified pack photo" class="live-media-feed" style="margin-top:5px; max-height:90px;" />
+                ` : `
+                  <div style="font-size:11px; font-weight:700; margin-top:4px;">📦 ${escapeHtml(state.media.photoLabel)}</div>
+                `}
+              ` : activePlay === "video" ? `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                  <span style="font-size:10px; font-weight:700; color:#93c5fd;">VIDEO PROOF (${escapeHtml(state.media.videoDuration)})</span>
+                  <button type="button" class="app-nav-btn app-nav-btn-primary" onclick="playCustomerMedia('video')">▶ Play Video</button>
+                </div>
+                ${state.media.videoUrl ? `
+                  <video id="customerProofVideo" src="${state.media.videoUrl}" class="live-media-feed" style="margin-top:5px; max-height:90px;" controls playsinline ${shouldPlayVideoNow ? "autoplay" : ""}></video>
+                ` : `
+                  <div style="font-size:11px; font-weight:700; margin-top:5px;">
+                    ${state.media.userTriggeredPlay ? "▶ Playing Pack Seal Clip" : "⏸ Ready — Click ▶ Play Video"} (${escapeHtml(state.media.videoDuration)})
+                  </div>
+                `}
+              ` : `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                  <span style="font-size:10px; font-weight:700; color:#fde047;">VOICE NOTE</span>
+                  <button type="button" class="app-nav-btn app-nav-btn-primary" onclick="playCustomerMedia('voice')">▶ Play Voice</button>
+                </div>
+                <div style="margin-top:6px;">
+                  <label for="voiceLangSelect" style="display:block; font-size:9px; font-weight:700; color:#cbd5e1; margin-bottom:3px;">Translate Voice While Hearing:</label>
+                  <select id="voiceLangSelect" class="mini-input" style="padding:5px 7px; font-size:10px;" onchange="changeVoiceTranslationLanguage(this.value)">
+                    ${voiceLanguages.map(lang => `<option value="${escapeHtml(lang)}" ${state.voiceTranslation.language === lang ? "selected" : ""}>${escapeHtml(lang)}</option>`).join("")}
+                  </select>
+                </div>
+                <div style="font-size:11px; font-weight:700; margin-top:6px; line-height:1.35;">
+                  🔊 "${escapeHtml(getTranslatedVoiceText())}"
+                </div>
+                <div style="font-size:9px; color:#94a3b8; margin-top:2px;">
+                  ${state.media.userTriggeredPlay ? "Playing audio" : "Paused — click ▶ Play Voice to listen"} • Lang: ${escapeHtml(state.voiceTranslation.language)}
+                </div>
+                ${state.media.voiceUrl ? `
+                  <audio id="customerProofAudio" src="${state.media.voiceUrl}" controls ${shouldPlayAudioNow ? "autoplay" : ""} style="width:100%; height:26px; margin-top:5px;"></audio>
+                ` : ""}
+              `}
+            </div>
+
+            <button type="button" class="app-btn app-btn-green" onclick="confirmCustomerOrder()">
+              ✓ Confirm Order &amp; Details
+            </button>
+          </div>
+        `;
+      } else {
+        const ratings = ["Great", "Good", "Okay"];
+        const icons = { Great: "😊", Good: "🙂", Okay: "😐" };
+        const isRecFeedbackVoice = state.recorder.recordingType === "feedback-voice";
+        body.innerHTML = `
+          <div class="card" style="text-align:center; padding:10px;">
+            <div style="font-size:13px; font-weight:700; color:#0f172a;">How was your experience?</div>
+            <div style="font-size:11px; color:#64748b; margin-top:2px;">${escapeHtml(state.shopName)} • ${escapeHtml(state.invoiceNo)}</div>
+            <div class="emoji-row">
+              ${ratings.map(r => `
+                <button
+                  type="button"
+                  class="emoji-btn ${state.selectedRating === r ? "selected" : ""}"
+                  onclick="selectRating('${r}')"
+                >
+                  <div style="font-size:18px;">${icons[r]}</div>
+                  <div>${r}</div>
+                </button>
+              `).join("")}
+            </div>
+
+            <div class="capture-stage" style="margin-top:8px; text-align:left; padding:8px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                <span style="font-size:10px; font-weight:700; color:#fde047;">VOICE FEEDBACK (${state.feedbackVoice.recorded ? "SAVED" : "OPTIONAL"})</span>
+                ${isRecFeedbackVoice ? `<span class="record-pill">● REC</span>` : ""}
+              </div>
+              <input
+                id="feedbackVoiceNoteInput"
+                class="mini-input"
+                style="margin-top:6px;"
+                type="text"
+                value="${escapeHtml(state.feedbackVoice.transcript)}"
+                placeholder="Speak or type voice feedback note..."
+              />
+              ${state.feedbackVoice.audioUrl ? `
+                <audio src="${state.feedbackVoice.audioUrl}" controls style="width:100%; height:26px; margin-top:6px;"></audio>
+              ` : state.feedbackVoice.recorded ? `
+                <div style="font-size:10px; color:#86efac; margin-top:5px;">🔊 "${escapeHtml(state.feedbackVoice.transcript)}"</div>
+              ` : ""}
+              <div style="display:grid; grid-template-columns:1.25fr 1fr; gap:6px; margin-top:6px;">
+                <button type="button" class="app-btn app-btn-green" style="padding:6px 8px; font-size:10px;" onclick="toggleFeedbackVoiceRecording()">
+                  ${isRecFeedbackVoice ? "■ Stop Voice" : "🎤 Record Voice"}
+                </button>
+                <button type="button" class="app-btn app-btn-soft" style="padding:6px 8px; font-size:10px;" onclick="saveFeedbackVoiceNote()">
+                  ✓ Save Note
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="app-btn app-btn-green" style="margin-top:8px;" onclick="submitCustomerFeedback()">
+              ${state.feedbackSubmitted ? "✓ Feedback Submitted (Update)" : "Submit Feedback"}
+            </button>
+          </div>
+          <div class="card" style="background:#14532d; color:#ffffff; text-align:center; padding:11px;">
+            <div style="font-size:10px; letter-spacing:0.12em; text-transform:uppercase; opacity:0.85;">PureTrace</div>
+            <div style="font-size:13px; font-weight:800; margin-top:2px;">SCAN &amp; CHECK</div>
+            <div style="font-size:11px; opacity:0.9; margin-top:3px;">
+              ${state.feedbackSubmitted ? "Submitted • " : ""}Rating: <strong>${escapeHtml(state.selectedRating)}</strong>${state.feedbackVoice.recorded ? " • 🎤 Voice Saved" : ""}
+            </div>
+          </div>
+          <button type="button" class="app-btn app-btn-soft" onclick="restartDemo()">
+            ↺ Replay From Scan Window
+          </button>
+        `;
+      }
+    }
+
+    function scanAndLinkInvoice() {
+      stopMediaStreams();
+      saveQrRecordToRegistry();
+      showToast(`Scanned ${state.activeQrId} • Add invoice & optional proof`);
+      goToStep(3);
+    }
+
+    function completeCustomerQrScan() {
+      stopMediaStreams();
+      applyScannedQrForCustomer(state.activeQrId);
+      state.enteredPin = "";
+      goToStep(6);
+    }
+
+    function confirmCustomerOrder() {
+      showToast(`Order ${state.invoiceNo} confirmed by ${state.customerName}`);
+      goToStep(9);
+    }
+
+    function sendPinChannel(channel) {
+      state.selectedChannel = channel;
+      render();
+      showToast(`PIN ${state.pin} sent via ${channel} to ${state.customerPhone}`);
+    }
+
+    function pressDigit(d) {
+      if (state.enteredPin.length >= 4) return;
+      state.enteredPin += d;
+      render();
+      if (state.enteredPin.length === 4) {
+        setTimeout(() => {
+          if (state.enteredPin === state.pin) {
+            showToast("PIN verified! Open Micro QR scan window next.");
+            state.enteredPin = "";
+            goToStep(7);
+          } else {
+            showToast(`Entered ${state.enteredPin}. Use PIN ${state.pin} or tap Auto.`);
+            state.enteredPin = "";
+            render();
+          }
+        }, 220);
+      }
+    }
+
+    function clearDigits() {
+      state.enteredPin = "";
+      render();
+    }
+
+    function autoFillPin() {
+      state.enteredPin = state.pin;
+      render();
+      setTimeout(() => {
+        showToast("PIN verified! Open Micro QR scan window next.");
+        state.enteredPin = "";
+        goToStep(7);
+      }, 220);
+    }
+
+    function selectRating(rating) {
+      state.selectedRating = rating;
+      state.feedbackSubmitted = false;
+      render();
+      showToast(`Feedback recorded: ${rating}`);
+    }
+
+    function render() {
+      const s = steps[state.step];
+      document.getElementById("stepBadge").textContent = `Step ${state.step + 1} of ${steps.length}`;
+      document.getElementById("captionText").textContent = s.caption;
+      document.getElementById("pitchText").textContent = s.pitch;
+
+      const phaseBadge = document.getElementById("phaseBadge");
+      phaseBadge.textContent = s.phase;
+      phaseBadge.className = `phase-badge ${s.phaseClass}`;
+
+      const autoplayBtn = document.getElementById("autoplayBtn");
+      if (state.autoplay) {
+        autoplayBtn.textContent = "⏸ Pause Demo";
+        autoplayBtn.classList.remove("btn-primary");
+        autoplayBtn.classList.add("btn-active");
+      } else {
+        autoplayBtn.textContent = "▶ Auto-Play Demo";
+        autoplayBtn.classList.remove("btn-active");
+        autoplayBtn.classList.add("btn-primary");
+      }
+
+      renderStepList();
+      renderPhoneBody();
+    }
+
+    function goToStep(idx) {
+      stopMediaStreams();
+      state.step = Math.max(0, Math.min(steps.length - 1, idx));
+      if (state.step !== 6) state.enteredPin = "";
+      render();
+    }
+
+    function stopAutoplay() {
+      state.autoplay = false;
+      clearInterval(state.timer);
+      state.timer = null;
+    }
+
+    function toggleAutoplay() {
+      if (state.autoplay) {
+        stopAutoplay();
+        render();
+        showToast("Auto-play paused");
+      } else {
+        state.autoplay = true;
+        render();
+        showToast("Auto-playing PureTrace demo");
+        state.timer = setInterval(() => {
+          if (state.step < steps.length - 1) {
+            goToStep(state.step + 1);
+          } else {
+            goToStep(0);
+          }
+        }, 3200);
+      }
+    }
+
+    function restartDemo() {
+      stopAutoplay();
+      stopMediaStreams();
+      state.enteredPin = "";
+      state.selectedRating = "Great";
+      state.feedbackSubmitted = false;
+      goToStep(0);
+      showToast("Demo reset to scan window");
+    }
+
+    saveQrRecordToRegistry();
+    render();
+  </script>
+</body>
+</html>

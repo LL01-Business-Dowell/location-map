@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>MedSignQR</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    
+    <!-- jsPDF UMD Bundle with Fallback -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        if (!window.jspdf && !window.jsPDF) {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"><\/script>');
+        }
+    </script>
+
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #f0f4f8;
+            --surface: #ffffff;
+            --surface2: #f0f4f8;
+            --border: #d1dce8;
+            --border-hover: #a0b4c8;
+            --accent: #1a56db;
+            --accent-hover: #1446b8;
+            --accent2: #0e9f6e;
+            --text: #1a2b3c;
+            --muted: #5a7184;
+            --danger: #e02424;
+            --success: #0e9f6e;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 0 80px;
+        }
+
+        /* ── top header bar — matches MedSignQR style ── */
+        .topbar {
+            width: 100%;
+            background: var(--accent);
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            box-shadow: 0 2px 8px rgba(26, 86, 219, 0.15);
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-weight: 600;
+            font-size: 17px;
+            letter-spacing: -0.01em;
+        }
+
+        .topbar-brand svg {
+            width: 28px;
+            height: 28px;
+            opacity: 0.95;
+        }
+
+        .topbar-label {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        /* ── page content wrapper ── */
+        .page-content {
+            width: 100%;
+            max-width: 520px;
+            padding: 0 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: clamp(22px, 4vw, 30px);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 14px;
+            max-width: 400px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            width: 100%;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: 7px;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .field input[type="email"] {
+            width: 100%;
+            background: var(--surface2);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            padding: 11px 14px;
+            font-size: 15px;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .field input[type="email"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.1);
+        }
+
+        .field input[type="email"]::placeholder {
+            color: #a0b4c8;
+        }
+
+        /* ── qty row ── */
+        .qty-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface2);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            padding: 6px 10px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .qty-btn {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            border-radius: 8px;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--accent);
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+            flex-shrink: 0;
+        }
+
+        .qty-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .qty-btn:active {
+            transform: scale(0.94);
+        }
+
+        .qty-display {
+            font-size: 15px;
+            color: var(--text);
+            font-family: 'DM Mono', monospace;
+            font-weight: 500;
+            text-align: center;
+            min-width: 28px;
+            flex-shrink: 0;
+        }
+
+        .qty-manual {
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-family: 'DM Mono', monospace;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .qty-manual::-webkit-inner-spin-button,
+        .qty-manual::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .qty-manual {
+            -moz-appearance: textfield;
+        }
+
+        .qty-max {
+            font-size: 12px;
+            color: var(--muted);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* ── buttons ── */
+        .submit-btn {
+            width: 100%;
+            padding: 13px;
+            background: var(--accent);
+            border: none;
+            border-radius: var(--radius);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.18s;
+            margin-top: 8px;
+            box-shadow: 0 1px 3px rgba(26, 86, 219, 0.2);
+        }
+
+        .submit-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(26, 86, 219, 0.25);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        .submit-btn:disabled {
+            background: #a0b4c8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .scanner-btn {
+            width: 100%;
+            padding: 13px;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--accent);
+            font-size: 15px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.18s;
+            margin-top: 10px;
+        }
+
+        .scanner-btn:hover {
+            background: var(--surface2);
+            border-color: var(--accent);
+        }
+
+        /* ── progress ── */
+        #progressSection {
+            display: none;
+            margin-top: 24px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 7px;
+        }
+
+        .progress-track {
+            height: 5px;
+            background: var(--surface2);
+            border-radius: 100px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            border-radius: 100px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-steps {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #a0b4c8;
+            transition: color 0.2s;
+        }
+
+        .step-item.active {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .step-item.done {
+            color: var(--success);
+        }
+
+        .step-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border);
+            border: 1.5px solid var(--border);
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .step-item.active .step-dot {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .step-item.done .step-dot {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        /* ── result ── */
+        #resultSection {
+            display: none;
+            margin-top: 20px;
+            background: #f0fdf8;
+            border: 1.5px solid #a7f3d0;
+            border-radius: var(--radius);
+            padding: 18px;
+        }
+
+        .result-sub {
+            font-size: 14px;
+            color: #065f46;
+            font-weight: 500;
+            margin-bottom: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-sub::before {
+            content: "";
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            background: var(--success);
+            border-radius: 50%;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='white'%3E%3Cpath fill-rule='evenodd' d='M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z' clip-rule='evenodd'/%3E%3C/svg%3E");
+            background-size: cover;
+            flex-shrink: 0;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .result-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--muted);
+        }
+
+        .result-btn:hover {
+            border-color: var(--border-hover);
+            color: var(--text);
+        }
+
+        .result-btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+            box-shadow: 0 1px 3px rgba(26, 86, 219, 0.2);
+        }
+
+        .result-btn.primary:hover {
+            background: var(--accent-hover);
+            box-shadow: 0 4px 12px rgba(26, 86, 219, 0.25);
+        }
+
+        /* ── error ── */
+        #errorMsg {
+            display: none;
+            margin-top: 14px;
+            background: #fef2f2;
+            border: 1.5px solid #fca5a5;
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 13px;
+            color: var(--danger);
+        }
+
+        /* ── spinner ── */
+        .btn-spinner {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle;
+            margin-right: 7px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ── divider between sections ── */
+        .section-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Top bar matching MedSignQR style -->
+    <div class="topbar">
+        <div class="topbar-brand">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="2" width="10" height="10" rx="1.5" fill="white" opacity="0.9" />
+                <rect x="16" y="2" width="10" height="10" rx="1.5" fill="white" opacity="0.9" />
+                <rect x="2" y="16" width="10" height="10" rx="1.5" fill="white" opacity="0.9" />
+                <rect x="16" y="16" width="4" height="4" rx="0.5" fill="white" opacity="0.9" />
+                <rect x="22" y="16" width="4" height="4" rx="0.5" fill="white" opacity="0.9" />
+                <rect x="16" y="22" width="4" height="4" rx="0.5" fill="white" opacity="0.9" />
+                <rect x="22" y="22" width="4" height="4" rx="0.5" fill="white" opacity="0.9" />
+            </svg>
+            MedSignQR
+        </div>
+    </div>
+
+    <div class="page-content">
+        <div class="header">
+            <h1>Generate QR Codes</h1>
+            <p>Enter your email and how many QR codes you need. We'll package them as a PDF for download.</p>
+        </div>
+
+        <div class="card">
+
+            <div class="field">
+                <label>Email address</label>
+                <input type="email" id="emailInput" placeholder="you@company.com" />
+            </div>
+
+            <div class="field">
+                <label>Number of QR codes</label>
+                <div class="qty-row">
+                    <button class="qty-btn" id="qtyDown">&#8722;</button>
+                    <span class="qty-display" id="qtyDisplay">10</span>
+                    <button class="qty-btn" id="qtyUp">+</button>
+                    <input type="number" class="qty-manual" id="qtyInput" value="10" min="1" max="140" />
+                    <span class="qty-max">max 140</span>
+                </div>
+            </div>
+
+            <button class="submit-btn" id="generateBtn">Get QR Codes</button>
+            <button class="scanner-btn" id="scannerBtn">Download Scanner</button>
+
+            <div id="progressSection">
+                <div class="section-divider"></div>
+                <div class="progress-label">
+                    <span id="progressText">Starting...</span>
+                    <span id="progressPct">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-steps">
+                    <div class="step-item" id="step2">
+                        <div class="step-dot"></div> Creating QR codes
+                    </div>
+                    <div class="step-item" id="step3">
+                        <div class="step-dot"></div> Building PDF
+                    </div>
+                    <div class="step-item" id="step4">
+                        <div class="step-dot"></div> Finalising
+                    </div>
+                </div>
+            </div>
+
+            <div id="resultSection">
+                <div class="result-sub" id="resultSub">Your PDF is ready.</div>
+                <div class="result-actions">
+                    <button class="result-btn primary" id="downloadBtn">Download PDF</button>
+                    <button class="result-btn" id="resetBtn">Generate more</button>
+                </div>
+            </div>
+
+            <div id="errorMsg"></div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="state.js"></script>
+    <script src="utils.js"></script>
+    <script src="api.js"></script>
+    <script>
+
+        const STATIC_LOGO_BASE64 = "";
+
+        // ── HARDCODED CONFIG ───────────────────────────────────────────
+        const QR_CLIENT_NAME = "medsign";
+        const QR_CLIENT_ID = "medsign";
+        const QR_DB_ID = "699fe155c8c70686924129d8";
+        const PDF_DB_ID = "69ddc4a7d429a8ea72581ba4";
+        const TARGET_URL = "https://medsignqr.uxlivinglab.org/medical/";
+        const VERIFY_PAGE = "https://medsignqr.uxlivinglab.org";
+        const TARGET_APP = "medsign";
+        // ───────────────────────────────────────────────────────────────
+
+        const MAX_QTY = 140;
+        let qty = 10;
+        let generatedPdfBlob = null;
+        let generatedPdfId = null;
+        let pdfDownloaded = false;
+
+        // ── qty controls ───────────────────────────────────────────────
+        function setQty(n) {
+            qty = Math.max(1, Math.min(MAX_QTY, n));
+            document.getElementById("qtyDisplay").textContent = qty;
+            document.getElementById("qtyInput").value = qty;
+        }
+        document.getElementById("qtyDown").onclick = () => setQty(qty - 1);
+        document.getElementById("qtyUp").onclick = () => setQty(qty + 1);
+
+        document.getElementById("qtyInput").oninput = (e) => {
+            const raw = e.target.value;
+            if (raw === "" || raw === "0") {
+                document.getElementById("qtyDisplay").textContent = "—";
+                qty = 0;
+                return;
+            }
+            const n = parseInt(raw, 10);
+            if (!isNaN(n)) {
+                document.getElementById("qtyDisplay").textContent = Math.min(n, MAX_QTY);
+            }
+        };
+
+        document.getElementById("qtyInput").onblur = (e) => {
+            setQty(parseInt(e.target.value, 10) || 1);
+        };
+
+        document.getElementById("qtyInput").onkeydown = (e) => {
+            if (e.key === "Enter") {
+                setQty(parseInt(e.target.value, 10) || 1);
+                e.target.blur();
+            }
+        };
+
+        // ── progress helpers ───────────────────────────────────────────
+        function setProgress(pct, text) {
+            document.getElementById("progressFill").style.width = pct + "%";
+            document.getElementById("progressPct").textContent = pct + "%";
+            if (text) document.getElementById("progressText").textContent = text;
+        }
+        function setStep(id, state) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove("active", "done");
+            el.classList.add(state);
+        }
+        function showError(msg) {
+            const el = document.getElementById("errorMsg");
+            el.textContent = msg;
+            el.style.display = "block";
+        }
+
+        // ── ID generator ───────────────────────────────────────────────
+        function generateIds(n) {
+            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+            const digits = "0123456789";
+            const ids = new Set();
+            while (ids.size < n) {
+                let first = "";
+                for (let i = 0; i < 4; i++) first += chars[Math.floor(Math.random() * chars.length)];
+                let last = "";
+                for (let i = 0; i < 4; i++) last += digits[Math.floor(Math.random() * digits.length)];
+                ids.add(first + last);
+            }
+            return [...ids];
+        }
+
+        // ── Helper to resolve jsPDF constructor safely ─────────────
+        function resolveJsPdf() {
+            if (window.jspdf && window.jspdf.jsPDF) {
+                return window.jspdf.jsPDF;
+            }
+            if (typeof window.jsPDF === "function") {
+                return window.jsPDF;
+            }
+            if (typeof window.jspdf === "function") {
+                return window.jspdf;
+            }
+            return null;
+        }
+
+        // ── PDF builder ────────────────────────────────────────────────
+        async function buildPdf(qrItems, paper) {
+            paper = paper || "A3";
+
+            const jsPDFClass = resolveJsPdf();
+
+            if (!jsPDFClass) {
+                throw new Error("jsPDF library failed to load or constructor is not accessible on window.");
+            }
+
+            const pdf = new jsPDFClass({
+                orientation: "portrait",
+                unit: "cm",
+                format: "a3"
+            });
+
+            const pageWidth = 29.7;
+            const pageHeight = 42;
+
+            // ── Cell & Grid Dimensions ──────────────
+            const qrSize = 2.0;       // QR code size 2.0 x 2.0 cm
+            const cellWidth = 2.7;    // Cell width 2.7 cm
+            const cellHeight = 2.9;   // Cell height 2.9 cm
+
+            const cols = 10;          // 10 columns
+            const rows = 14;          // 14 rows = 140 QR codes per sheet
+
+            const totalGridWidth = cols * cellWidth;   // 27.0 cm
+            const totalGridHeight = rows * cellHeight; // 40.6 cm
+
+            const marginX = (pageWidth - totalGridWidth) / 2; // ~1.35 cm side margins
+            const marginY = 0.5;                               // Top margin
+
+            const email = document.getElementById("emailInput") ? document.getElementById("emailInput").value.trim() : "";
+            const timestamp = new Date().toISOString();
+            const [noteDate, tp] = timestamp.split("T");
+            const noteTime = tp.replace("Z", "").split(".")[0];
+
+            const noteText =
+                qrItems.length +
+                " QR codes created by DoWell UX Living Lab on " +
+                noteDate +
+                " " +
+                noteTime +
+                " for " +
+                email +
+                ". Validity of QR code is three months." +
+                " Contact dowell@dowellresearch.uk for help";
+
+            const noteY = pageHeight - 0.3;
+
+            let index = 0;
+
+            while (index < qrItems.length) {
+
+                // Render Individual Content Inside Cells (Double Solid Border System)
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+
+                        if (index >= qrItems.length) {
+                            break;
+                        }
+
+                        const item = qrItems[index];
+
+                        const cellX = marginX + (c * cellWidth);
+                        const cellY = marginY + (r * cellHeight);
+
+                        // ── 1. LAYER 1: Outermost Solid Border ──────────────────────
+                        pdf.setLineDashPattern([], 0); // Solid line
+                        pdf.setDrawColor(120, 120, 120);
+                        pdf.setLineWidth(0.015);
+                        pdf.rect(cellX, cellY, cellWidth, cellHeight);
+
+                        // ── 2. LAYER 2: Innermost Solid Box (Encloses QR + ID) ───────
+                        const boxPadding = 0.1; // Offset inside outer border
+                        const boxWidth = cellWidth - (boxPadding * 2);
+                        const boxHeight = cellHeight - (boxPadding * 2);
+                        const boxX = cellX + boxPadding;
+                        const boxY = cellY + boxPadding;
+
+                        pdf.setLineDashPattern([], 0); // Solid line
+                        pdf.setDrawColor(40, 40, 40);
+                        pdf.setLineWidth(0.02);
+                        pdf.rect(boxX, boxY, boxWidth, boxHeight);
+
+                        // ── 3. QR CODE POSITION & DRAWING ─────────────────────
+                        const qrX = boxX + (boxWidth - qrSize) / 2;
+                        const qrY = boxY + 0.15;
+
+                        if (item.img) {
+                            try {
+                                const imgData = item.img.startsWith("data:") ? item.img : `data:image/png;base64,${item.img}`;
+                                pdf.addImage(imgData, "PNG", qrX, qrY, qrSize, qrSize);
+                            } catch (e) {
+                                console.error("[PDF] Image rendering failed for item index " + index, e);
+                            }
+                        }
+
+                        // ── 4. LABEL TEXT (Inside Inner Box Below QR) ────────
+                        pdf.setTextColor(0, 0, 0);
+                        pdf.setFontSize(6.0);
+                        pdf.setFont("helvetica", "normal");
+
+                        const textY = qrY + qrSize + 0.3;
+                        const combinedLabel = `MedSignQR - ${item.alias}`;
+
+                        pdf.text(
+                            combinedLabel,
+                            boxX + (boxWidth / 2),
+                            textY,
+                            { align: "center" }
+                        );
+
+                        index++;
+                    }
+                }
+
+                // ── Footer Note ──────────────────────────────────────────────
+                pdf.setFontSize(5.5);
+                pdf.setFont("helvetica", "normal");
+                pdf.setTextColor(120);
+
+                pdf.text(
+                    noteText,
+                    pageWidth / 2,
+                    noteY,
+                    {
+                        align: "center",
+                        maxWidth: pageWidth - (marginX * 2)
+                    }
+                );
+
+                if (index < qrItems.length) {
+                    pdf.addPage();
+                }
+            }
+
+            console.log("[PDF] PDF built with 140 items (double solid borders: outer solid grid + inner solid box).");
+            return pdf;
+        }
+
+        // ── generate flow ──────────────────────────────────────────────
+        document.getElementById("generateBtn").onclick = async () => {
+            const email = document.getElementById("emailInput").value.trim();
+
+            document.getElementById("errorMsg").style.display = "none";
+            if (!email) return showError("Please enter an email address.");
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError("Invalid email address.");
+
+            document.getElementById("resultSection").style.display = "none";
+            document.getElementById("progressSection").style.display = "block";
+
+            pdfDownloaded = false;
+            const resetBtn = document.getElementById("resetBtn");
+            resetBtn.disabled = true;
+            resetBtn.style.opacity = "0.4";
+            resetBtn.style.cursor = "not-allowed";
+
+            ["step2", "step3", "step4"].forEach(s => {
+                const el = document.getElementById(s);
+                if (el) el.classList.remove("active", "done");
+            });
+
+            const btn = document.getElementById("generateBtn");
+            btn.disabled = true;
+            btn.innerHTML = '<span class="btn-spinner"></span> Working...';
+            setProgress(0, "Starting...");
+
+            try {
+                setProgress(5, "Generating IDs...");
+                const dbId = QR_DB_ID;
+                const qrIds = generateIds(qty);
+                const pdfId = generateIds(1)[0];
+                const timestamp = new Date().toISOString();
+                const [date, tp] = timestamp.split("T");
+                const time = tp.replace("Z", "").split(".")[0];
+                setProgress(10);
+
+                setStep("step2", "active");
+                setProgress(15, "Creating QR codes...");
+
+                const qrItems = [];
+                for (let i = 0; i < qrIds.length; i++) {
+                    const qrId = qrIds[i];
+                    const qrName = "QR-" + String(i + 1).padStart(4, "0") + "-" + qrId;
+
+                    const { url: qrUrl, alias } = await buildEncryptedQrUrl(
+                        VERIFY_PAGE, TARGET_URL, dbId, qrId, TARGET_APP
+                    );
+
+                    const blob = await generateCustomQrImage(qrUrl, "#000000", null);
+                    const imgB64 = await blobToBase64(blob);
+
+                    qrItems.push({ id: qrId, name: qrName, img: imgB64, alias, qrUrl });
+
+                    setProgress(
+                        15 + Math.round(((i + 1) / qrIds.length) * 45),
+                        "Creating QR " + (i + 1) + " of " + qrIds.length + "..."
+                    );
+                }
+
+                setStep("step2", "done");
+                setProgress(60, "QR codes ready");
+
+                setStep("step3", "active");
+                setProgress(62, "Building PDF...");
+
+                const pdf = await buildPdf(qrItems);
+                const pdfBlob = pdf.output("blob");
+                generatedPdfBlob = pdfBlob;
+                generatedPdfId = pdfId;
+
+                setStep("step3", "done");
+                setProgress(75, "PDF built");
+
+                setStep("step4", "active");
+                setProgress(78, "Finalising...");
+
+                const filename = "qr-bulk-" + pdfId + ".pdf";
+                const { file_id, signed_url } = await uploadPdf(pdfBlob, filename);
+
+                for (let i = 0; i < qrItems.length; i++) {
+                    const item = qrItems[i];
+                    await createQrCode(
+                        QR_CLIENT_ID, item.id, item.name, item.qrUrl,
+                        QR_CLIENT_NAME, date, time, QR_DB_ID,
+                        null, item.img, item.alias, pdfId, TARGET_APP, email
+                    );
+                }
+
+                await savePdfRecord({
+                    pdfId,
+                    pdfDbId: PDF_DB_ID,
+                    clientName: QR_CLIENT_NAME,
+                    qrDbId: QR_DB_ID,
+                    email,
+                    qrCount: qty,
+                    qrIds: qrItems.map(i => i.id),
+                    qrNames: qrItems.map(i => i.name),
+                    date,
+                    time,
+                    fileId: file_id,
+                    signedUrl: signed_url
+                });
+
+                setStep("step4", "done");
+                setProgress(100, "Complete!");
+
+                document.getElementById("resultSection").style.display = "block";
+                document.getElementById("resultSub").textContent =
+                    qty + " QR codes generated successfully.";
+
+            } catch (err) {
+                console.error("Bulk generate failed:", err);
+                showError("Something went wrong: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = "Get QR Codes";
+            }
+        };
+
+        document.getElementById("scannerBtn").onclick = () => {
+            const a = document.createElement("a");
+            a.href = "medical-scanner-qr.png";
+            a.download = "medical-scanner-qr.png";
+            a.click();
+        };
+
+        document.getElementById("downloadBtn").onclick = () => {
+            if (!generatedPdfBlob) return;
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(generatedPdfBlob);
+            a.download = "qr-bulk-" + generatedPdfId + ".pdf";
+            a.click();
+
+            pdfDownloaded = true;
+            document.getElementById("resetBtn").disabled = false;
+            document.getElementById("resetBtn").style.opacity = "1";
+            document.getElementById("resetBtn").style.cursor = "pointer";
+        };
+
+        document.getElementById("resetBtn").onclick = () => {
+            document.getElementById("resultSection").style.display = "none";
+            document.getElementById("progressSection").style.display = "none";
+            document.getElementById("errorMsg").style.display = "none";
+            ["step2", "step3", "step4"].forEach(s => {
+                const el = document.getElementById(s);
+                if (el) el.classList.remove("active", "done");
+            });
+            setProgress(0, "");
+            generatedPdfBlob = null;
+            generatedPdfId = null;
+            pdfDownloaded = false;
+
+            document.getElementById("resetBtn").disabled = true;
+            document.getElementById("resetBtn").style.opacity = "0.4";
+            document.getElementById("resetBtn").style.cursor = "not-allowed";
+        };
+    </script>
+</body>
+
+</html>

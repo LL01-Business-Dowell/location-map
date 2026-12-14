@@ -141,25 +141,105 @@ async function storeQrToken({ alias, target_url, db_id, qr_id, target_app = null
 
 // ===== FETCH QR TOKEN BY ALIAS =====
 async function fetchQrTokenByAlias(alias) {
-  console.log(`  [fetchQrTokenByAlias] alias=${alias}`);
+  const cleanAlias = String(alias || "").trim();
+
+  if (!cleanAlias) {
+    throw new Error("Alias is empty");
+  }
+
+  if (!DATACUBE_API_KEY) {
+    throw new Error("DATACUBE_API_KEY is not configured on the server");
+  }
 
   const params = new URLSearchParams({
     database_id: DB_ID,
     collection_name: "qr_tokens",
-    filters: JSON.stringify({ alias }),
-    page: 1,
-    page_size: 1
+    filters: JSON.stringify({ alias: cleanAlias }),
+    page: "1",
+    page_size: "1"
   });
 
-  const res = await fetch(`${DATACUBE_BASE}/crud?${params}`, {
+  const url = `${DATACUBE_BASE}/crud/?${params.toString()}`;
+
+  console.log(
+    `  [fetchQrTokenByAlias] Looking up alias=${cleanAlias}`
+  );
+
+  console.log(
+    `  [fetchQrTokenByAlias] DataCube URL: ${url}`
+  );
+
+  const upstreamRes = await fetch(url, {
+    method: "GET",
     headers: authHeaders()
   });
 
-  const json = await res.json();
-  const docs = Array.isArray(json.data) ? json.data : Array.isArray(json) ? json : [];
+  // Read response as text first so HTML/error responses
+  // do not cause an unhandled JSON parsing error.
+  const rawText = await upstreamRes.text();
 
-  console.log(`  [fetchQrTokenByAlias] found=${docs.length > 0}`);
-  return docs.length > 0 ? docs[0] : null;
+  let json;
+
+  try {
+    json = rawText ? JSON.parse(rawText) : {};
+  } catch (parseError) {
+    console.error(
+      `[fetchQrTokenByAlias] DataCube returned non-JSON (${upstreamRes.status}):`,
+      rawText.slice(0, 500)
+    );
+
+    throw new Error(
+      `DataCube returned a non-JSON response (HTTP ${upstreamRes.status})`
+    );
+  }
+
+  // Check HTTP status before attempting to process records.
+  if (!upstreamRes.ok) {
+    console.error(
+      `[fetchQrTokenByAlias] DataCube HTTP ${upstreamRes.status}:`,
+      JSON.stringify(json).slice(0, 1000)
+    );
+
+    throw new Error(
+      `DataCube lookup failed with HTTP ${upstreamRes.status}: ${JSON.stringify(json).slice(0, 500)}`
+    );
+  }
+
+  // Handle different possible DataCube response formats.
+  let docs = [];
+
+  if (Array.isArray(json)) {
+    docs = json;
+  } else if (Array.isArray(json?.data)) {
+    docs = json.data;
+  } else if (Array.isArray(json?.records)) {
+    docs = json.records;
+  } else if (Array.isArray(json?.results)) {
+    docs = json.results;
+  } else if (Array.isArray(json?.documents)) {
+    docs = json.documents;
+  } else if (Array.isArray(json?.data?.data)) {
+    docs = json.data.data;
+  }
+
+  // Find the exact alias rather than blindly returning
+  // the first document.
+  const record = docs.find(
+    doc => String(doc?.alias || "") === cleanAlias
+  ) || null;
+
+  console.log(
+    `[fetchQrTokenByAlias] HTTP ${upstreamRes.status}; returned=${docs.length}; exact_match=${!!record}`
+  );
+
+  if (record) {
+    console.log(
+      "[fetchQrTokenByAlias] Matched record fields:",
+      Object.keys(record).join(", ")
+    );
+  }
+
+  return record;
 }
 
 // ===================================================
@@ -347,19 +427,56 @@ app.post("/api/generate_qr", upload.single("logo"), async (req, res) => {
 
 // ---------- RESOLVE ALIAS ----------
 app.get("/api/resolve/:alias", async (req, res) => {
-  console.log("  [resolve] alias:", req.params.alias);
-  try {
-    const { alias } = req.params;
-    if (!alias) return res.status(400).json({ error: "Missing alias" });
+  const alias = String(req.params.alias || "").trim();
 
+  console.log("  [resolve] alias:", alias);
+
+  if (!alias) {
+    return res.status(400).json({
+      error: "Missing alias"
+    });
+  }
+
+  try {
     const record = await fetchQrTokenByAlias(alias);
+
+    // Alias does not exist in DataCube.
     if (!record) {
-      console.warn("  [resolve] alias not found:", alias);
-      return res.status(404).json({ error: "Alias not found" });
+      console.warn(
+        "[resolve] No exact matching alias found in qr_tokens:",
+        alias
+      );
+
+      return res.status(404).json({
+        error: "Alias not found",
+        alias,
+        collection: "qr_tokens"
+      });
     }
 
-    console.log("  [resolve] found → qr_id:", record.qr_id, "| db_id:", record.db_id);
-    res.json({
+    // Record exists, but target URL is missing.
+    if (!record.target_url) {
+      console.error(
+        "[resolve] Matching record has no target_url:",
+        JSON.stringify(record)
+      );
+
+      return res.status(500).json({
+        error: "Alias record is missing target_url",
+        alias
+      });
+    }
+
+    console.log(
+      "[resolve] Successfully resolved alias:",
+      alias,
+      "| qr_id:",
+      record.qr_id,
+      "| db_id:",
+      record.db_id
+    );
+
+    return res.json({
       alias: record.alias,
       target_url: record.target_url,
       db_id: record.db_id,
@@ -369,8 +486,15 @@ app.get("/api/resolve/:alias", async (req, res) => {
     });
 
   } catch (err) {
-    console.error("  [resolve] ERROR:", err.message);
-    res.status(500).json({ error: "Failed to resolve alias" });
+    console.error(
+      "[resolve] ERROR:",
+      err.stack || err.message || err
+    );
+
+    return res.status(502).json({
+      error: "Failed to resolve alias",
+      details: err.message || "Unknown DataCube lookup error"
+    });
   }
 });
 
