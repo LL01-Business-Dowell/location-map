@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
-    <title>MedSignQR</title>
+    <title>Voice of Care QR Generator</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
@@ -53,7 +53,7 @@
             padding: 0 0 80px;
         }
 
-        /* ── top header bar — matches MedSignQR style ── */
+        /* ── top header bar — Voice of Care QR generator ── */
         .topbar {
             width: 100%;
             background: var(--accent);
@@ -481,7 +481,7 @@
 
 <body>
 
-    <!-- Top bar matching MedSignQR style -->
+    <!-- Voice of Care top bar -->
     <div class="topbar">
         <div class="topbar-brand">
             <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -493,7 +493,7 @@
                 <rect x="16" y="22" width="4" height="4" rx="0.5" fill="white" opacity="0.9" />
                 <rect x="22" y="22" width="4" height="4" rx="0.5" fill="white" opacity="0.9" />
             </svg>
-            MedSignQR
+            Voice of Care
         </div>
     </div>
 
@@ -522,7 +522,6 @@
             </div>
 
             <button class="submit-btn" id="generateBtn">Get QR Codes</button>
-            <button class="scanner-btn" id="scannerBtn">Download Scanner</button>
 
             <div id="progressSection">
                 <div class="section-divider"></div>
@@ -567,13 +566,13 @@
         const STATIC_LOGO_BASE64 = "";
 
         // ── HARDCODED CONFIG ───────────────────────────────────────────
-        const QR_CLIENT_NAME = "medsign";
-        const QR_CLIENT_ID = "medsign";
+        const QR_CLIENT_NAME = "voiceofcare";
+        const QR_CLIENT_ID = "voiceofcare";
         const QR_DB_ID = "699fe155c8c70686924129d8";
         const PDF_DB_ID = "69ddc4a7d429a8ea72581ba4";
-        const TARGET_URL = "https://medsignqr.uxlivinglab.org/medical/";
-        const VERIFY_PAGE = "https://medsignqr.uxlivinglab.org";
-        const TARGET_APP = "medsign";
+        const TARGET_URL = "https://voiceofcare.uxlivinglab.org/";
+        const VERIFY_PAGE = " https://voiceofcare.uxlivinglab.org/";
+        const TARGET_APP = "voiceofcare";
         // ───────────────────────────────────────────────────────────────
 
         const MAX_QTY = 140;
@@ -767,7 +766,7 @@
                         pdf.setFont("helvetica", "normal");
 
                         const textY = qrY + qrSize + 0.3;
-                        const combinedLabel = `MedSignQR - ${item.alias}`;
+                        const combinedLabel = `Voice of Care - ${item.alias}`;
 
                         pdf.text(
                             combinedLabel,
@@ -832,6 +831,19 @@
             setProgress(0, "Starting...");
 
             try {
+                const missingConfig = [];
+                if (!QR_DB_ID) missingConfig.push("QR_DB_ID");
+                if (!PDF_DB_ID) missingConfig.push("PDF_DB_ID");
+                if (!VERIFY_PAGE) missingConfig.push("VERIFY_PAGE");
+
+                if (missingConfig.length) {
+                    throw new Error(
+                        "Voice of Care configuration is incomplete. Set: " +
+                        missingConfig.join(", ") +
+                        " in the HARDCODED CONFIG section before generating QR codes."
+                    );
+                }
+
                 setProgress(5, "Generating IDs...");
                 const dbId = QR_DB_ID;
                 const qrIds = generateIds(qty);
@@ -922,13 +934,6 @@
                 btn.disabled = false;
                 btn.innerHTML = "Get QR Codes";
             }
-        };
-
-        document.getElementById("scannerBtn").onclick = () => {
-            const a = document.createElement("a");
-            a.href = "medical-scanner-qr.png";
-            a.download = "medical-scanner-qr.png";
-            a.click();
         };
 
         document.getElementById("downloadBtn").onclick = () => {
