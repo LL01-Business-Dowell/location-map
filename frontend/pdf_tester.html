@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>SOS Tag A3 PDF Layout Tester</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- jsPDF UMD Bundle -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Client-side QR generator for offline testing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f0f4f8;
+            color: #1a2b3c;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #d1dce8;
+            border-radius: 16px;
+            padding: 28px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            font-size: 22px;
+            margin-bottom: 6px;
+            color: #0089a7;
+        }
+
+        p {
+            font-size: 13px;
+            color: #5a7184;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #5a7184;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #d1dce8;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #0089a7;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #0089a7;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background 0.15s;
+        }
+
+        .btn:hover {
+            background: #00728b;
+        }
+
+        .btn:disabled {
+            background: #9bb8c0;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f0f4f8;
+            color: #1a2b3c;
+            border: 1.5px solid #d1dce8;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        #status {
+            margin-top: 14px;
+            font-size: 13px;
+            color: #5a7184;
+            text-align: center;
+        }
+
+        #qr-scratch {
+            position: absolute;
+            left: -9999px;
+            top: -9999px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>SOS Tag PDF Layout Tester</h1>
+        <p>Generates mock QR codes locally with no server or database connection. Sheet size: <strong>A3 Portrait</strong> (7 × 10 grid = 70 tags per page, 4×4 cm each).</p>
+
+        <div class="field">
+            <label>Test Email (for footer note)</label>
+            <input type="email" id="emailInput" value="test@dowellresearch.uk" />
+        </div>
+
+        <div class="field">
+            <label>Number of Mock QR Codes (max 70)</label>
+            <input type="number" id="qtyInput" value="70" min="1" max="70" />
+        </div>
+
+        <button class="btn" id="generateBtn">Generate & Download Test PDF</button>
+        <button class="btn btn-secondary" id="previewBtn">Open PDF in New Tab</button>
+        <div id="status"></div>
+    </div>
+
+    <!-- Hidden container used to render QR codes to canvas -->
+    <div id="qr-scratch"></div>
+
+    <script>
+        const MAX_QTY = 70;
+
+        function generateMockIds(n) {
+            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            const ids = new Set();
+            while (ids.size < n) {
+                let id = "ID";
+                for (let i = 0; i < 8; i++) {
+                    id += chars[Math.floor(Math.random() * chars.length)];
+                }
+                ids.add(id);
+            }
+            return [...ids];
+        }
+
+        function createQrDataUrl(text) {
+            return new Promise((resolve) => {
+                const container = document.getElementById("qr-scratch");
+                container.innerHTML = "";
+                new QRCode(container, {
+                    text: text,
+                    width: 300,
+                    height: 300,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+
+                setTimeout(() => {
+                    const canvas = container.querySelector("canvas");
+                    if (canvas) {
+                        resolve(canvas.toDataURL("image/png"));
+                    } else {
+                        const img = container.querySelector("img");
+                        resolve(img ? img.src : "");
+                    }
+                }, 20);
+            });
+        }
+
+        async function buildTestPdf(qrItems, email) {
+            const jsPDFClass = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+            const pdf = new jsPDFClass({
+                orientation: "portrait",
+                unit: "cm",
+                format: "a3",
+                compress: true
+            });
+
+            const pageWidth = 29.7;
+            const pageHeight = 42.0;
+
+            // ── Cell & Grid Dimensions (4cm x 4cm squares) ──────────────
+            const cellSize = 4.0;          // 4 cm x 4 cm outer square
+            const cols = 7;                // 7 * 4.0 = 28.0 cm
+            const rows = 10;               // 10 * 4.0 = 40.0 cm
+
+            const totalGridWidth = cols * cellSize;
+            const marginX = (pageWidth - totalGridWidth) / 2;   // 0.85 cm
+            const marginY = 0.8;                                // 0.8 cm top margin
+
+            // ── Inner Rounded Square & Content Dimensions ──────────────
+            const innerPad = 0.22;
+            const innerSize = cellSize - (innerPad * 2);        // 3.56 cm x 3.56 cm
+            const cornerRadius = 0.65;
+            const qrSize = 1.65;
+
+            const timestamp = new Date().toISOString();
+            const [noteDate, tp] = timestamp.split("T");
+            const noteTime = tp.replace("Z", "").split(".")[0];
+
+            const noteText =
+                qrItems.length +
+                " QR codes created by DoWell UX Living Lab on " +
+                noteDate + " " + noteTime +
+                " for " + email +
+                ". Validity of QR code is three months. Contact dowell@dowellresearch.uk for help";
+
+            const noteY = pageHeight - 0.55;
+            let index = 0;
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (index >= qrItems.length) break;
+
+                    const item = qrItems[index];
+                    const cellX = marginX + (c * cellSize);
+                    const cellY = marginY + (r * cellSize);
+                    const centerX = cellX + (cellSize / 2);
+
+                    // 1. Outer 4cm x 4cm Square Border
+                    pdf.setLineDashPattern([], 0);
+                    pdf.setDrawColor(180, 180, 180);
+                    pdf.setLineWidth(0.012);
+                    pdf.rect(cellX, cellY, cellSize, cellSize);
+
+                    // 2. Inner Rounded Square Border
+                    const boxX = cellX + innerPad;
+                    const boxY = cellY + innerPad;
+                    pdf.setDrawColor(0, 0, 0);
+                    pdf.setLineWidth(0.02);
+                    pdf.roundedRect(boxX, boxY, innerSize, innerSize, cornerRadius, cornerRadius);
+
+                    // 3. QR Code (lossless PNG FAST compression)
+                    const qrX = centerX - (qrSize / 2);
+                    const qrY = boxY + 0.32;
+                    if (item.img) {
+                        pdf.addImage(item.img, "PNG", qrX, qrY, qrSize, qrSize, undefined, "FAST");
+                    }
+
+                    // 4. "SOSTag" Two-Tone Heading
+                    const titleY = qrY + qrSize + 0.50;
+                    pdf.setFont("helvetica", "bold");
+                    pdf.setFontSize(13.5);
+
+                    const part1 = "SOS";
+                    const part2 = "Tag";
+                    const w1 = pdf.getTextWidth(part1);
+                    const w2 = pdf.getTextWidth(part2);
+                    const titleStartX = centerX - ((w1 + w2) / 2);
+
+                    pdf.setTextColor(0, 137, 167);   // Teal (#0089a7)
+                    pdf.text(part1, titleStartX, titleY);
+
+                    pdf.setTextColor(201, 160, 0);   // Gold (#c9a000)
+                    pdf.text(part2, titleStartX + w1, titleY);
+
+                    // 5. Tagline
+                    const taglineY = titleY + 0.32;
+                    pdf.setFont("helvetica", "normal");
+                    pdf.setFontSize(5.8);
+                    pdf.setTextColor(0, 137, 167);
+                    pdf.text("Instant Emergency Tracking", centerX, taglineY, { align: "center" });
+
+                    // 6. ID
+                    const idY = taglineY + 0.28;
+                    pdf.setFontSize(5.5);
+                    pdf.setTextColor(0, 0, 0);
+                    pdf.text(item.id, centerX, idY, { align: "center" });
+
+                    // 7. Website URL
+                    const urlY = idY + 0.26;
+                    pdf.setFontSize(5.0);
+                    pdf.setTextColor(0, 0, 0);
+                    pdf.text("www.sostag.dowellstore.net", centerX, urlY, { align: "center" });
+
+                    index++;
+                }
+            }
+
+            // Footer Note
+            pdf.setFontSize(5.5);
+            pdf.setFont("helvetica", "normal");
+            pdf.setTextColor(120);
+            pdf.text(noteText, pageWidth / 2, noteY, {
+                align: "center",
+                maxWidth: pageWidth - (marginX * 2)
+            });
+
+            return pdf;
+        }
+
+        async function run(openInTab = false) {
+            const qty = Math.max(1, Math.min(MAX_QTY, parseInt(document.getElementById("qtyInput").value, 10) || 1));
+            const email = document.getElementById("emailInput").value.trim() || "test@example.com";
+            const statusEl = document.getElementById("status");
+            const genBtn = document.getElementById("generateBtn");
+            const prevBtn = document.getElementById("previewBtn");
+
+            genBtn.disabled = true;
+            prevBtn.disabled = true;
+            statusEl.textContent = `Generating ${qty} mock QR codes...`;
+
+            try {
+                const ids = generateMockIds(qty);
+                const qrItems = [];
+                for (let i = 0; i < ids.length; i++) {
+                    const img = await createQrDataUrl(`https://www.sostag.dowellstore.net/${ids[i]}`);
+                    qrItems.push({ id: ids[i], img });
+                    if (i % 10 === 0 || i === ids.length - 1) {
+                        statusEl.textContent = `Generating QR ${i + 1} of ${qty}...`;
+                    }
+                }
+
+                statusEl.textContent = "Building A3 PDF...";
+                const pdf = await buildTestPdf(qrItems, email);
+
+                if (openInTab) {
+                    const blobUrl = URL.createObjectURL(pdf.output("blob"));
+                    window.open(blobUrl, "_blank");
+                    statusEl.textContent = "PDF opened in a new tab.";
+                } else {
+                    pdf.save(`sostag-layout-test-${qty}.pdf`);
+                    statusEl.textContent = "Test PDF downloaded!";
+                }
+            } catch (err) {
+                console.error(err);
+                statusEl.textContent = "Error: " + err.message;
+            } finally {
+                genBtn.disabled = false;
+                prevBtn.disabled = false;
+            }
+        }
+
+        document.getElementById("generateBtn").onclick = () => run(false);
+        document.getElementById("previewBtn").onclick = () => run(true);
+    </script>
+</body>
+
+</html>
