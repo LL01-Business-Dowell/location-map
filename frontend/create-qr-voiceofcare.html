@@ -3,12 +3,12 @@
 
 <head>
     <meta charset="UTF-8" />
-    <title>Voice of Care QR Generator</title>
+    <title>Voice of Care</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
         rel="stylesheet">
-
+    
     <!-- jsPDF UMD Bundle with Fallback -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script>
@@ -53,7 +53,7 @@
             padding: 0 0 80px;
         }
 
-        /* ── top header bar — Voice of Care QR generator ── */
+        /* ── top header bar — matches VoiceofCare style ── */
         .topbar {
             width: 100%;
             background: var(--accent);
@@ -481,7 +481,7 @@
 
 <body>
 
-    <!-- Voice of Care top bar -->
+    <!-- Top bar matching VoiceOfCare style -->
     <div class="topbar">
         <div class="topbar-brand">
             <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -516,12 +516,13 @@
                     <button class="qty-btn" id="qtyDown">&#8722;</button>
                     <span class="qty-display" id="qtyDisplay">10</span>
                     <button class="qty-btn" id="qtyUp">+</button>
-                    <input type="number" class="qty-manual" id="qtyInput" value="10" min="1" max="70" />
-                    <span class="qty-max">max 70</span>
+                    <input type="number" class="qty-manual" id="qtyInput" value="10" min="1" max="140" />
+                    <span class="qty-max">max 140</span>
                 </div>
             </div>
 
             <button class="submit-btn" id="generateBtn">Get QR Codes</button>
+            <button class="scanner-btn" id="scannerBtn">Download Scanner</button>
 
             <div id="progressSection">
                 <div class="section-divider"></div>
@@ -575,7 +576,7 @@
         const TARGET_APP = "voiceofcare";
         // ───────────────────────────────────────────────────────────────
 
-        const MAX_QTY = 70;
+        const MAX_QTY = 140;
         let qty = 10;
         let generatedPdfBlob = null;
         let generatedPdfId = null;
@@ -661,11 +662,12 @@
             return null;
         }
 
-        // ── PDF builder (A3 — 4cm x 4cm SOS Tag layout, compressed) ────
+        // ── PDF builder ────────────────────────────────────────────────
         async function buildPdf(qrItems, paper) {
             paper = paper || "A3";
 
             const jsPDFClass = resolveJsPdf();
+
             if (!jsPDFClass) {
                 throw new Error("jsPDF library failed to load or constructor is not accessible on window.");
             }
@@ -673,31 +675,27 @@
             const pdf = new jsPDFClass({
                 orientation: "portrait",
                 unit: "cm",
-                format: "a3",
-                compress: true
+                format: "a3"
             });
 
             const pageWidth = 29.7;
-            const pageHeight = 42.0;
+            const pageHeight = 42;
 
-            // ── Cell & Grid Dimensions (4cm x 4cm squares) ──────────────
-            const cellSize = 4.0;          // 4 cm x 4 cm outer square
-            const cols = 7;                // 7 * 4.0 = 28.0 cm (1.7 cm total horizontal margin)
-            const rows = 10;               // 10 * 4.0 = 40.0 cm (2.0 cm total vertical margin)
+            // ── Cell & Grid Dimensions ──────────────
+            const qrSize = 2.0;       // QR code size 2.0 x 2.0 cm
+            const cellWidth = 2.7;    // Cell width 2.7 cm
+            const cellHeight = 2.9;   // Cell height 2.9 cm
 
-            const totalGridWidth = cols * cellSize;
-            const marginX = (pageWidth - totalGridWidth) / 2;   // 0.85 cm
-            const marginY = 0.8;                                // 0.8 cm top margin (1.2 cm bottom for footer)
+            const cols = 10;          // 10 columns
+            const rows = 14;          // 14 rows = 140 QR codes per sheet
 
-            // ── Inner Rounded Square & Content Dimensions ──────────────
-            const innerPad = 0.22;                              // Padding between 4x4 outer box and rounded border
-            const innerSize = cellSize - (innerPad * 2);        // 3.56 cm x 3.56 cm
-            const cornerRadius = 0.65;                          // Rounded corner radius
-            const qrSize = 1.65;                                // QR code size
+            const totalGridWidth = cols * cellWidth;   // 27.0 cm
+            const totalGridHeight = rows * cellHeight; // 40.6 cm
 
-            const email = document.getElementById("emailInput")
-                ? document.getElementById("emailInput").value.trim()
-                : "";
+            const marginX = (pageWidth - totalGridWidth) / 2; // ~1.35 cm side margins
+            const marginY = 0.5;                               // Top margin
+
+            const email = document.getElementById("emailInput") ? document.getElementById("emailInput").value.trim() : "";
             const timestamp = new Date().toISOString();
             const [noteDate, tp] = timestamp.split("T");
             const noteTime = tp.replace("Z", "").split(".")[0];
@@ -713,99 +711,96 @@
                 ". Validity of QR code is three months." +
                 " Contact dowell@dowellresearch.uk for help";
 
-            const noteY = pageHeight - 0.55;
+            const noteY = pageHeight - 0.3;
 
             let index = 0;
 
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    if (index >= qrItems.length) break;
+            while (index < qrItems.length) {
 
-                    const item = qrItems[index];
-                    const cellX = marginX + (c * cellSize);
-                    const cellY = marginY + (r * cellSize);
-                    const centerX = cellX + (cellSize / 2);
+                // Render Individual Content Inside Cells (Double Solid Border System)
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
 
-                    // ── 1. Outer 4cm x 4cm Square Border ───────────────
-                    pdf.setLineDashPattern([], 0);
-                    pdf.setDrawColor(180, 180, 180);
-                    pdf.setLineWidth(0.012);
-                    pdf.rect(cellX, cellY, cellSize, cellSize);
-
-                    // ── 2. Inner Rounded Square Border ─────────────────
-                    const boxX = cellX + innerPad;
-                    const boxY = cellY + innerPad;
-                    pdf.setDrawColor(0, 0, 0);
-                    pdf.setLineWidth(0.02);
-                    pdf.roundedRect(boxX, boxY, innerSize, innerSize, cornerRadius, cornerRadius);
-
-                    // ── 3. QR Code (lossless PNG FAST compression) ─────
-                    const qrX = centerX - (qrSize / 2);
-                    const qrY = boxY + 0.32;
-
-                    if (item.img) {
-                        try {
-                            const imgData = item.img.startsWith("data:")
-                                ? item.img
-                                : `data:image/png;base64,${item.img}`;
-                            pdf.addImage(imgData, "PNG", qrX, qrY, qrSize, qrSize, undefined, "FAST");
-                        } catch (e) {
-                            console.error("[PDF] Image rendering failed for item index " + index, e);
+                        if (index >= qrItems.length) {
+                            break;
                         }
+
+                        const item = qrItems[index];
+
+                        const cellX = marginX + (c * cellWidth);
+                        const cellY = marginY + (r * cellHeight);
+
+                        // ── 1. LAYER 1: Outermost Solid Border ──────────────────────
+                        pdf.setLineDashPattern([], 0); // Solid line
+                        pdf.setDrawColor(120, 120, 120);
+                        pdf.setLineWidth(0.015);
+                        pdf.rect(cellX, cellY, cellWidth, cellHeight);
+
+                        // ── 2. LAYER 2: Innermost Solid Box (Encloses QR + ID) ───────
+                        const boxPadding = 0.1; // Offset inside outer border
+                        const boxWidth = cellWidth - (boxPadding * 2);
+                        const boxHeight = cellHeight - (boxPadding * 2);
+                        const boxX = cellX + boxPadding;
+                        const boxY = cellY + boxPadding;
+
+                        pdf.setLineDashPattern([], 0); // Solid line
+                        pdf.setDrawColor(40, 40, 40);
+                        pdf.setLineWidth(0.02);
+                        pdf.rect(boxX, boxY, boxWidth, boxHeight);
+
+                        // ── 3. QR CODE POSITION & DRAWING ─────────────────────
+                        const qrX = boxX + (boxWidth - qrSize) / 2;
+                        const qrY = boxY + 0.15;
+
+                        if (item.img) {
+                            try {
+                                const imgData = item.img.startsWith("data:") ? item.img : `data:image/png;base64,${item.img}`;
+                                pdf.addImage(imgData, "PNG", qrX, qrY, qrSize, qrSize);
+                            } catch (e) {
+                                console.error("[PDF] Image rendering failed for item index " + index, e);
+                            }
+                        }
+
+                        // ── 4. LABEL TEXT (Inside Inner Box Below QR) ────────
+                        pdf.setTextColor(0, 0, 0);
+                        pdf.setFontSize(6.0);
+                        pdf.setFont("helvetica", "normal");
+
+                        const textY = qrY + qrSize + 0.3;
+                        const combinedLabel = `VoiceOfCare - ${item.alias}`;
+
+                        pdf.text(
+                            combinedLabel,
+                            boxX + (boxWidth / 2),
+                            textY,
+                            { align: "center" }
+                        );
+
+                        index++;
                     }
+                }
 
-                    // ── 4. "SOSTag" Two-Tone Heading ───────────────────
-                    const titleY = qrY + qrSize + 0.50;
-                    pdf.setFont("helvetica", "bold");
-                    pdf.setFontSize(13.5);
+                // ── Footer Note ──────────────────────────────────────────────
+                pdf.setFontSize(5.5);
+                pdf.setFont("helvetica", "normal");
+                pdf.setTextColor(120);
 
-                    const part1 = "SOS";
-                    const part2 = "Tag";
-                    const w1 = pdf.getTextWidth(part1);
-                    const w2 = pdf.getTextWidth(part2);
-                    const titleStartX = centerX - ((w1 + w2) / 2);
+                pdf.text(
+                    noteText,
+                    pageWidth / 2,
+                    noteY,
+                    {
+                        align: "center",
+                        maxWidth: pageWidth - (marginX * 2)
+                    }
+                );
 
-                    pdf.setTextColor(0, 137, 167);   // Teal (#0089a7)
-                    pdf.text(part1, titleStartX, titleY);
-
-                    pdf.setTextColor(201, 160, 0);   // Gold (#c9a000)
-                    pdf.text(part2, titleStartX + w1, titleY);
-
-                    // ── 5. Tagline ─────────────────────────────────────
-                    const taglineY = titleY + 0.32;
-                    pdf.setFont("helvetica", "normal");
-                    pdf.setFontSize(5.8);
-                    pdf.setTextColor(0, 137, 167);   // Teal (#0089a7)
-                    pdf.text("Instant Emergency Tracking", centerX, taglineY, { align: "center" });
-
-                    // ── 6. ID ──────────────────────────────────────────
-                    const idY = taglineY + 0.28;
-                    pdf.setFont("helvetica", "normal");
-                    pdf.setFontSize(5.5);
-                    pdf.setTextColor(0, 0, 0);
-                    pdf.text(item.alias || item.id, centerX, idY, { align: "center" });
-
-                    // ── 7. Website URL ─────────────────────────────────
-                    const urlY = idY + 0.26;
-                    pdf.setFont("helvetica", "normal");
-                    pdf.setFontSize(5.0);
-                    pdf.setTextColor(0, 0, 0);
-                    pdf.text("www.sostag.dowellstore.net", centerX, urlY, { align: "center" });
-
-                    index++;
+                if (index < qrItems.length) {
+                    pdf.addPage();
                 }
             }
 
-            // ── Footer Note ────────────────────────────────────────────
-            pdf.setFontSize(5.5);
-            pdf.setFont("helvetica", "normal");
-            pdf.setTextColor(120);
-            pdf.text(noteText, pageWidth / 2, noteY, {
-                align: "center",
-                maxWidth: pageWidth - (marginX * 2)
-            });
-
-            console.log(`[PDF] Built with ${qrItems.length} items (7x10 grid, 4x4cm SOS Tag layout, compressed).`);
+            console.log("[PDF] PDF built with 140 items (double solid borders: outer solid grid + inner solid box).");
             return pdf;
         }
 
@@ -837,19 +832,6 @@
             setProgress(0, "Starting...");
 
             try {
-                const missingConfig = [];
-                if (!QR_DB_ID) missingConfig.push("QR_DB_ID");
-                if (!PDF_DB_ID) missingConfig.push("PDF_DB_ID");
-                if (!VERIFY_PAGE) missingConfig.push("VERIFY_PAGE");
-
-                if (missingConfig.length) {
-                    throw new Error(
-                        "Voice of Care configuration is incomplete. Set: " +
-                        missingConfig.join(", ") +
-                        " in the HARDCODED CONFIG section before generating QR codes."
-                    );
-                }
-
                 setProgress(5, "Generating IDs...");
                 const dbId = QR_DB_ID;
                 const qrIds = generateIds(qty);
@@ -940,6 +922,13 @@
                 btn.disabled = false;
                 btn.innerHTML = "Get QR Codes";
             }
+        };
+
+        document.getElementById("scannerBtn").onclick = () => {
+            const a = document.createElement("a");
+            a.href = "medical-scanner-qr.png";
+            a.download = "medical-scanner-qr.png";
+            a.click();
         };
 
         document.getElementById("downloadBtn").onclick = () => {
