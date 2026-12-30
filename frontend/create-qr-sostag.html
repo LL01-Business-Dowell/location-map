@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
-    <title>Voice of Care QR Generator</title>
+    <title>SOSTag QR Generator</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
@@ -53,7 +53,7 @@
             padding: 0 0 80px;
         }
 
-        /* ── top header bar — Voice of Care QR generator ── */
+        /* ── top header bar — SOSTag QR generator ── */
         .topbar {
             width: 100%;
             background: var(--accent);
@@ -481,7 +481,7 @@
 
 <body>
 
-    <!-- Voice of Care top bar -->
+    <!-- SOSTag top bar -->
     <div class="topbar">
         <div class="topbar-brand">
             <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -493,7 +493,7 @@
                 <rect x="16" y="22" width="4" height="4" rx="0.5" fill="white" opacity="0.9" />
                 <rect x="22" y="22" width="4" height="4" rx="0.5" fill="white" opacity="0.9" />
             </svg>
-            Voice of Care
+            SOSTag
         </div>
     </div>
 
@@ -566,13 +566,13 @@
         const STATIC_LOGO_BASE64 = "";
 
         // ── HARDCODED CONFIG ───────────────────────────────────────────
-        const QR_CLIENT_NAME = "voiceofcare";
-        const QR_CLIENT_ID = "voiceofcare";
+        const QR_CLIENT_NAME = "sostag";
+        const QR_CLIENT_ID = "sostag";
         const QR_DB_ID = "699fe155c8c70686924129d8";
         const PDF_DB_ID = "69ddc4a7d429a8ea72581ba4";
-        const TARGET_URL = "https://voiceofcare.uxlivinglab.org/";
-        const VERIFY_PAGE = " https://voiceofcare.uxlivinglab.org/";
-        const TARGET_APP = "voiceofcare";
+        const TARGET_URL = "https://sostagqr.dowellstore.net/";
+        const VERIFY_PAGE = "https://sostagqr.dowellstore.net/";
+        const TARGET_APP = "sostag";
         // ───────────────────────────────────────────────────────────────
 
         const MAX_QTY = 70;
@@ -844,7 +844,7 @@
 
                 if (missingConfig.length) {
                     throw new Error(
-                        "Voice of Care configuration is incomplete. Set: " +
+                        "SOS Tag configuration is incomplete. Set: " +
                         missingConfig.join(", ") +
                         " in the HARDCODED CONFIG section before generating QR codes."
                     );
